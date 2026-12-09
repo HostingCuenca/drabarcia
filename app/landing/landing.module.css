@@ -607,6 +607,13 @@
 }
 
 /* Barra de controles */
+.controlsHidden {
+  opacity: 0;
+  translate: 0 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .controls {
   position: absolute;
   left: 0;
@@ -619,6 +626,7 @@
   padding: 26px 14px 10px;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.65) 100%);
   color: #fff;
+  transition: opacity 0.45s ease, translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s;
 }
 
 .ctrlBtn {
@@ -2350,6 +2358,218 @@
   96% { transform: rotate(-6deg); }
 }
 
+/* ================= V4: MOVIMIENTO SUAVE ================= */
+
+/* Evita scroll horizontal por las entradas laterales (sin romper el header fijo) */
+.page {
+  overflow-x: clip;
+}
+
+/* Título del inicio: aparece palabra por palabra */
+.word {
+  display: inline-block;
+  opacity: 0;
+  animation: wordIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(1.5deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* El video sube suavemente al cargar */
+.riseIn {
+  animation: riseIn 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Inclinación 3D sutil siguiendo al cursor */
+.page [data-tilt] {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+}
+
+.page [data-tilt]:hover {
+  --lift: -6px;
+}
+
+/* Entradas al hacer scroll: suben, llegan desde los lados o se acercan */
+.revealOn .reveal {
+  opacity: 0;
+  translate: 0 34px;
+  filter: blur(3px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+    translate 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+    scale 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+    filter 0.9s ease var(--d, 0s),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s ease;
+}
+
+.revealOn .reveal.fromLeft {
+  translate: -56px 0;
+}
+
+.revealOn .reveal.fromRight {
+  translate: 56px 0;
+}
+
+.revealOn .reveal.zoomIn {
+  translate: 0 20px;
+  scale: 0.95;
+}
+
+.revealOn .reveal.revealed {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  filter: none;
+}
+
+/* Listas que aparecen en cascada */
+.revealOn .stagger > * {
+  opacity: 0;
+  translate: -16px 0;
+  transition:
+    opacity 0.6s ease calc(var(--i, 0) * 80ms + 200ms),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 80ms + 200ms),
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.revealOn .trustStrip.stagger > * {
+  translate: 0 18px;
+}
+
+.revealOn .stagger.revealed > * {
+  opacity: 1;
+  translate: none;
+}
+
+/* Línea decorativa bajo los títulos que se dibuja */
+.sectionHeader h2 {
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.sectionHeader h2::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 56px;
+  height: 2px;
+  margin-left: -28px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--sage), var(--terracotta));
+}
+
+.revealOn .sectionHeader.reveal h2::after {
+  transform: scaleX(0);
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+}
+
+.revealOn .sectionHeader.reveal.revealed h2::after {
+  transform: scaleX(1);
+}
+
+/* Líneas que unen pasos y fases, dibujándose de izquierda a derecha */
+.steps {
+  position: relative;
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 65px;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--sage) 0 8px, transparent 8px 16px);
+  opacity: 0.45;
+}
+
+.step {
+  z-index: 1;
+}
+
+.revealOn .lineDraw::before {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
+}
+
+.revealOn .lineDraw.revealed::before {
+  transform: scaleX(1);
+}
+
+/* Planes al cambiar de pestaña */
+.planEnter {
+  animation: planIn 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes planIn {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Movimiento continuo muy suave */
+.stepIcon {
+  animation: floatY 4.5s ease-in-out infinite;
+}
+
+.step:nth-child(2) .stepIcon {
+  animation-delay: 0.8s;
+}
+
+.step:nth-child(3) .stepIcon {
+  animation-delay: 1.6s;
+}
+
+.phaseNum {
+  animation: breathe 5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(182, 132, 110, 0.18); }
+  50% { box-shadow: 0 0 0 8px rgba(182, 132, 110, 0); }
+}
+
+.orbs {
+  will-change: transform;
+}
+
+.bioVisual {
+  will-change: transform;
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 860px) {
   .grid2,
@@ -2408,6 +2628,18 @@
   .photoBadge {
     right: 10px;
     bottom: 16px;
+  }
+
+  .revealOn .reveal.fromLeft {
+    translate: -26px 0;
+  }
+
+  .revealOn .reveal.fromRight {
+    translate: 26px 0;
+  }
+
+  .steps::before {
+    display: none;
   }
 
   .featured {
@@ -2596,32 +2828,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .soundHint,
-  .orb,
-  .leaf,
-  .bioBlobBg,
-  .bioRing,
-  .bioVisual .bioPhotoFrame,
-  .floatBadge,
-  .liveDot,
-  .featured,
-  .featuredSlide,
-  .featuredProgressBar,
-  .marqueeTrack,
-  .stickyBtn .chatIcon,
-  .btnFx::before,
-  .btnPulse,
-  .heroGlow,
-  .photoBadge,
-  .fadeUp,
-  .planEnter {
-    animation: none;
-  }
-
-  .page *,
-  .page *::before,
-  .page *::after {
-    transition: none !important;
-  }
-}
