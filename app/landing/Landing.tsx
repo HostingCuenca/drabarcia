@@ -107,20 +107,6 @@ function iniciales(nombre: string): string {
 // Retraso de entrada para animaciones escalonadas
 const delay = (seconds: number): CSSProperties => ({ '--d': `${seconds}s` } as CSSProperties);
 
-// Título que aparece palabra por palabra
-function AnimatedWords({ text, startDelay = 0 }: { text: string; startDelay?: number }) {
-  return (
-    <>
-      {text.split(' ').map((word, i) => (
-        <span key={`${word}-${i}`} className={s.word} style={{ animationDelay: `${startDelay + i * 0.06}s` }}>
-          {word}
-          {i < text.split(' ').length - 1 ? '\u00A0' : ''}
-        </span>
-      ))}
-    </>
-  );
-}
-
 /* =================== ICONOS =================== */
 
 const IconChat = () => (
@@ -541,25 +527,21 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
           <div className={s.container}>
             <span className={`${s.eyebrow} ${s.fadeUp}`}>Psicología Clínica Humanista e Integrativa • Atención Online</span>
 
-            <h1 className={s.heroTitle} aria-label="No tienes que seguir cargando en silencio con lo que hoy te roba la paz.">
-              <span aria-hidden="true">
-                <AnimatedWords text="No tienes que seguir cargando en silencio con lo que hoy te roba la paz." startDelay={0.1} />
-              </span>
-            </h1>
+            <h1 className={s.heroTitle}>No tienes que seguir cargando en silencio con lo que hoy te roba la paz.</h1>
 
-            <p className={`${s.heroSub} ${s.fadeUp}`} style={{ animationDelay: '0.75s' }}>
+            <p className={`${s.heroSub} ${s.fadeUp}`} style={{ animationDelay: '0.05s' }}>
               Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o reconstruir tu relación de pareja con el acompañamiento de más de 20 años de experiencia clínica.
             </p>
 
-            <div className={s.riseIn} style={{ animationDelay: '0.9s' }}>
+            <div className={s.riseIn} style={{ animationDelay: '0.12s' }}>
               <VideoVSL onCtaClick={() => scrollToId('modalidades')} />
             </div>
 
-            <p className={`${s.videoCaption} ${s.fadeUp}`} style={{ animationDelay: '1.15s' }}>
+            <p className={`${s.videoCaption} ${s.fadeUp}`} style={{ animationDelay: '0.2s' }}>
               🔊 El video inicia sin sonido: toca <strong>“Activar sonido”</strong> para escucharlo. Son solo 2 minutos que pueden cambiar cómo te sientes.
             </p>
 
-            <div className={`${s.heroCtaGroup} ${s.fadeUp}`} style={{ animationDelay: '1.3s' }}>
+            <div className={`${s.heroCtaGroup} ${s.fadeUp}`} style={{ animationDelay: '0.25s' }}>
               <WaButton label="Hero" pulse>
                 Agendar mi primera sesión
               </WaButton>
