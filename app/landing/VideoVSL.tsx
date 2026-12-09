@@ -1,0 +1,428 @@
+'use client';
+
+// app/landing/VideoVSL.tsx
+// Reproductor de Vimeo con controles propios:
+// - Arranca solo (sin sonido) 3 segundos después de cargar la página.
+//   Los navegadores bloquean el autoplay CON sonido, por eso aparece el botón "Activar sonido".
+// - Play / Pausa, barra de progreso, volumen, silenciar y pantalla completa.
+// - Una capa transparente cubre el video para que nadie pueda hacer clic en
+//   logos, títulos, "compartir" ni en videos relacionados de Vimeo (no salen de tu web).
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, CSSProperties } from 'react';
+import s from './landing.module.css';
+
+const VIDEO_ID = '1253602995';
+const AUTOPLAY_DELAY_MS = 3000;
+
+const PLAYER_SRC =
+  `https://player.vimeo.com/video/${VIDEO_ID}?` +
+  new URLSearchParams({
+    autoplay: '0',
+    muted: '1',
+    controls: '0', // oculta la interfaz de Vimeo (usamos la nuestra)
+    autopause: '0',
+    title: '0',
+    byline: '0',
+    portrait: '0',
+    badge: '0',
+    vimeo_logo: '0',
+    pip: '0',
+    keyboard: '0',
+    playsinline: '1',
+    dnt: '1',
+  }).toString();
+
+/* ---------- Tipos mínimos de la API de Vimeo ---------- */
+type VimeoEvent = 'play' | 'pause' | 'ended' | 'timeupdate';
+
+interface VimeoTimeData {
+  seconds: number;
+  duration: number;
+  percent: number;
+}
+
+interface VimeoPlayer {
+  on(event: 'timeupdate', cb: (data: VimeoTimeData) => void): void;
+  on(event: Exclude<VimeoEvent, 'timeupdate'>, cb: () => void): void;
+  off(event: VimeoEvent): void;
+  ready(): Promise<void>;
+  play(): Promise<void>;
+  pause(): Promise<void>;
+  setMuted(muted: boolean): Promise<boolean>;
+  setVolume(volume: number): Promise<number>;
+  setCurrentTime(seconds: number): Promise<number>;
+  getDuration(): Promise<number>;
+  requestFullscreen(): Promise<void>;
+}
+
+interface VimeoSdk {
+  Player: new (element: HTMLIFrameElement) => VimeoPlayer;
+}
+
+type VimeoWindow = Window & {
+  Vimeo?: VimeoSdk;
+  __vimeoApiPromise?: Promise<VimeoSdk> | null;
+};
+
+type FsDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void;
+};
+
+type FsElement = HTMLElement & {
+  webkitRequestFullscreen?: () => void;
+};
+
+function loadVimeoApi(): Promise<VimeoSdk> {
+  if (typeof window === 'undefined') return Promise.reject(new Error('ssr'));
+  const w = window as VimeoWindow;
+  if (w.Vimeo && w.Vimeo.Player) return Promise.resolve(w.Vimeo);
+  if (!w.__vimeoApiPromise) {
+    w.__vimeoApiPromise = new Promise<VimeoSdk>((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = 'https://player.vimeo.com/api/player.js';
+      tag.async = true;
+      tag.onload = () => {
+        if (w.Vimeo) resolve(w.Vimeo);
+        else reject(new Error('La API de Vimeo no está disponible'));
+      };
+      tag.onerror = () => {
+        w.__vimeoApiPromise = null;
+        reject(new Error('No se pudo cargar la API de Vimeo'));
+      };
+      document.head.appendChild(tag);
+    });
+  }
+  return w.__vimeoApiPromise;
+}
+
+function formatTime(sec: number): string {
+  const t = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(t / 60);
+  const ss = String(t % 60).padStart(2, '0');
+  return `${m}:${ss}`;
+}
+
+/* ---------- Iconos ---------- */
+const IconPlay = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+);
+const IconPause = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+);
+const IconVolume = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" /></svg>
+);
+const IconMuted = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm18.7-1.3-1.4-1.4L18 9.6l-2.3-2.3-1.4 1.4 2.3 2.3-2.3 2.3 1.4 1.4 2.3-2.3 2.3 2.3 1.4-1.4-2.3-2.3z" /></svg>
+);
+const IconFullscreen = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z" /></svg>
+);
+const IconReplay = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" /></svg>
+);
+
+interface VideoVSLProps {
+  onCtaClick?: () => void;
+}
+
+export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const playerRef = useRef<VimeoPlayer | null>(null);
+  const userActedRef = useRef(false);
+
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [autoMuted, setAutoMuted] = useState(true); // true hasta que la persona activa el sonido
+  const [volume, setVolume] = useState(0.8);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  /* Inicializa Vimeo + autoplay a los 3 s */
+  useEffect(() => {
+    const mountedAt = performance.now();
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let player: VimeoPlayer | undefined;
+
+    loadVimeoApi()
+      .then((Vimeo) => {
+        if (cancelled || !iframeRef.current) return;
+        const created = new Vimeo.Player(iframeRef.current);
+        player = created;
+        playerRef.current = created;
+
+        created.on('play', () => { setPlaying(true); setEnded(false); });
+        created.on('pause', () => setPlaying(false));
+        created.on('ended', () => { setPlaying(false); setEnded(true); });
+        created.on('timeupdate', (d) => {
+          setCurrent(d.seconds);
+          if (d.duration) setDuration(d.duration);
+        });
+
+        return created.ready().then(() => {
+          if (cancelled) return;
+          setReady(true);
+          created.getDuration().then(setDuration).catch(() => {});
+          const wait = Math.max(0, AUTOPLAY_DELAY_MS - (performance.now() - mountedAt));
+          timer = setTimeout(() => {
+            if (userActedRef.current) return; // si ya tocó algo, respetamos su elección
+            created.setMuted(true).then(() => created.play()).catch(() => {});
+          }, wait);
+        });
+      })
+      .catch(() => { if (!cancelled) setError(true); });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (player) {
+        const p = player;
+        (['play', 'pause', 'ended', 'timeupdate'] as const).forEach((ev) => p.off(ev));
+      }
+    };
+  }, []);
+
+  /* Estado de pantalla completa */
+  useEffect(() => {
+    const onChange = () => {
+      const doc = document as FsDocument;
+      const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+      setIsFullscreen(fsEl === frameRef.current);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
+    };
+  }, []);
+
+  /* Activa el sonido y reinicia desde el principio (lo que se vio en silencio no se pierde) */
+  const enableSound = useCallback(async () => {
+    const p = playerRef.current;
+    if (!p) return;
+    userActedRef.current = true;
+    const v = volume > 0 ? volume : 0.8;
+    setAutoMuted(false);
+    setMuted(false);
+    setVolume(v);
+    try {
+      await p.setMuted(false);
+      await p.setVolume(v);
+      await p.setCurrentTime(0);
+      await p.play();
+    } catch {
+      // Si el navegador no deja reproducir con sonido, seguimos en silencio
+      setMuted(true);
+      setAutoMuted(true);
+      p.setMuted(true).then(() => p.play()).catch(() => {});
+    }
+  }, [volume]);
+
+  const togglePlay = useCallback(async () => {
+    const p = playerRef.current;
+    if (!p) return;
+    userActedRef.current = true;
+    try {
+      if (ended) {
+        await p.setCurrentTime(0);
+        await p.play();
+      } else if (playing) {
+        await p.pause();
+      } else {
+        await p.play();
+      }
+    } catch {}
+  }, [ended, playing]);
+
+  const handleMainClick = () => {
+    if (autoMuted && !ended) enableSound();
+    else togglePlay();
+  };
+
+  const handlePlayButton = () => {
+    if (!playing && autoMuted && !ended) enableSound();
+    else togglePlay();
+  };
+
+  const toggleMute = async () => {
+    const p = playerRef.current;
+    if (!p) return;
+    userActedRef.current = true;
+    if (muted) {
+      const v = volume > 0 ? volume : 0.8;
+      setMuted(false);
+      setAutoMuted(false);
+      setVolume(v);
+      try { await p.setMuted(false); await p.setVolume(v); } catch {}
+    } else {
+      setMuted(true);
+      try { await p.setMuted(true); } catch {}
+    }
+  };
+
+  const handleVolume = async (e: ChangeEvent<HTMLInputElement>) => {
+    const p = playerRef.current;
+    const v = Number(e.target.value);
+    userActedRef.current = true;
+    setVolume(v);
+    if (!p) return;
+    try {
+      if (v === 0) {
+        setMuted(true);
+        await p.setMuted(true);
+      } else {
+        if (muted) {
+          setMuted(false);
+          setAutoMuted(false);
+          await p.setMuted(false);
+        }
+        await p.setVolume(v);
+      }
+    } catch {}
+  };
+
+  const handleSeek = (e: ChangeEvent<HTMLInputElement>) => {
+    const p = playerRef.current;
+    const t = Number(e.target.value);
+    userActedRef.current = true;
+    setCurrent(t);
+    if (p) p.setCurrentTime(t).catch(() => {});
+  };
+
+  const toggleFullscreen = () => {
+    const el = frameRef.current as FsElement | null;
+    const doc = document as FsDocument;
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+      else doc.webkitExitFullscreen?.();
+      return;
+    }
+    if (el?.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el?.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else playerRef.current?.requestFullscreen().catch(() => {}); // iPhone
+  };
+
+  const progressPct = duration ? (current / duration) * 100 : 0;
+  const volumePct = (muted ? 0 : volume) * 100;
+
+  return (
+    <div className={s.vslWrapper}>
+      <div ref={frameRef} className={`${s.videoFrame} ${isFullscreen ? s.videoFrameFs : ''}`}>
+        <iframe
+          ref={iframeRef}
+          src={PLAYER_SRC}
+          title="Mensaje de la Dra. Denisse Barcia"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          referrerPolicy="strict-origin-when-cross-origin"
+          tabIndex={-1}
+          className={s.videoIframe}
+        />
+
+        {/* Capa que bloquea los enlaces de Vimeo y controla play/pausa */}
+        <button
+          type="button"
+          className={s.clickLayer}
+          onClick={handleMainClick}
+          aria-label={autoMuted ? 'Activar sonido del video' : playing ? 'Pausar video' : 'Reproducir video'}
+          disabled={!ready}
+        />
+
+        {!ready && !error && (
+          <div className={s.videoState} aria-hidden="true"><span className={s.spinner} /></div>
+        )}
+
+        {error && (
+          <div className={s.videoState}>
+            <p>No pudimos cargar el video. Por favor, recarga la página.</p>
+          </div>
+        )}
+
+        {ready && !playing && !ended && (
+          <button type="button" className={s.bigPlay} onClick={handlePlayButton} aria-label="Reproducir video con sonido">
+            <span className={s.bigPlayCircle}><IconPlay /></span>
+            <span className={s.bigPlayText}>Ver mensaje (4 min)</span>
+          </button>
+        )}
+
+        {ready && playing && autoMuted && (
+          <button type="button" className={s.soundHint} onClick={enableSound}>
+            <IconMuted />
+            <span>
+              <strong>Toca para activar el sonido</strong>
+              <small>El video empezará desde el inicio</small>
+            </span>
+          </button>
+        )}
+
+        {ended && (
+          <div className={s.endOverlay}>
+            <p className={s.endTitle}>El primer paso hacia tu paz lo das tú</p>
+            <div className={s.endActions}>
+              <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={onCtaClick}>
+                Agendar mi primera sesión →
+              </button>
+              <button type="button" className={s.btnGhost} onClick={togglePlay}>
+                <IconReplay /> Ver de nuevo
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Barra de controles propia (siempre visible) */}
+        {ready && (
+          <div className={s.controls}>
+            <button type="button" className={s.ctrlBtn} onClick={handlePlayButton} aria-label={playing ? 'Pausar' : 'Reproducir'}>
+              {playing ? <IconPause /> : <IconPlay />}
+            </button>
+
+            <span className={s.time}>{formatTime(current)}</span>
+
+            <input
+              type="range"
+              className={`${s.range} ${s.progress}`}
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={Math.min(current, duration || 0)}
+              onChange={handleSeek}
+              aria-label="Progreso del video"
+              style={{ '--pct': `${progressPct}%` } as CSSProperties}
+            />
+
+            <span className={s.time}>{formatTime(duration)}</span>
+
+            <div className={s.volumeGroup}>
+              <button type="button" className={s.ctrlBtn} onClick={toggleMute} aria-label={muted ? 'Activar sonido' : 'Silenciar'}>
+                {muted || volume === 0 ? <IconMuted /> : <IconVolume />}
+              </button>
+              <input
+                type="range"
+                className={`${s.range} ${s.volume}`}
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={handleVolume}
+                aria-label="Volumen"
+                style={{ '--pct': `${volumePct}%` } as CSSProperties}
+              />
+            </div>
+
+            <button type="button" className={s.ctrlBtn} onClick={toggleFullscreen} aria-label="Pantalla completa">
+              <IconFullscreen />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
