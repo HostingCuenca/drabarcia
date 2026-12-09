@@ -2365,29 +2365,9 @@
   overflow-x: clip;
 }
 
-/* Título del inicio: aparece palabra por palabra */
-.word {
-  display: inline-block;
-  opacity: 0;
-  animation: wordIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-@keyframes wordIn {
-  from {
-    opacity: 0;
-    transform: translateY(0.55em) rotate(1.5deg);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
 /* El video sube suavemente al cargar */
 .riseIn {
-  animation: riseIn 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: riseIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes riseIn {
@@ -2590,6 +2570,19 @@
 
   .phases::before {
     display: none;
+  }
+
+  /* "Quién te acompaña" centrado en móvil y tablet */
+  .bioContent {
+    text-align: center;
+  }
+
+  .focusChips {
+    justify-content: center;
+  }
+
+  .credentialsBar {
+    text-align: center;
   }
 
   .bioVisual {
