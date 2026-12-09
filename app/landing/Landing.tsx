@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode, TouchEvent as ReactTouchEvent } from 'react';
 import Image from 'next/image';
 import VideoVSL from './VideoVSL';
+import fotoDra from './assets/dra-denisse-barcia.jpg'; // fotos de la landing en app/landing/assets/
 import s from './landing.module.css';
 
 /* =================== DATOS EDITABLES =================== */
@@ -16,7 +17,6 @@ const WHATSAPP = '593995321569';
 const WHATSAPP_VISIBLE = '+593 99 532 1569';
 const CRM_PREFIX = '🌐'; // va al inicio del mensaje de WhatsApp, no en los botones
 const HORARIO = 'Lunes a viernes de 16h00 a 20h00';
-const FOTO_DRA = '/landing/dra-denisse-barcia.jpg'; // archivo en public/landing/
 
 type TipoPlan = 'individual' | 'pareja';
 
@@ -662,7 +662,8 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                 <div className={s.bioPhotoFrame}>
                   {fotoOk ? (
                     <Image
-                      src={FOTO_DRA}
+                      src={fotoDra}
+                      placeholder="blur"
                       alt="Dra. Denisse Barcia, psicóloga clínica, en su espacio de atención online"
                       fill
                       sizes="(max-width: 860px) 90vw, 460px"
