@@ -480,8 +480,8 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
       onPointerMove={onPointerMove}
       onPointerOut={onPointerOut}
     >
-      {/* Protección: si el layout general del sitio tuviera menú o pie, se ocultan en esta página */}
-      <style>{`body:has([data-landing-root]) :is(nav, header, footer):not([data-landing-root] *){display:none!important}`}</style>
+      {/* Protección: oculta menú/pie del layout general y bloquea el desplazamiento horizontal en móviles */}
+      <style>{`body:has([data-landing-root]) :is(nav, header, footer):not([data-landing-root] *){display:none!important}html:has([data-landing-root]){overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}body:has([data-landing-root]){overflow-x:clip;margin:0}`}</style>
 
       <div className={s.scrollProgress} aria-hidden="true">
         <div ref={progressRef} className={s.scrollProgressBar} />
