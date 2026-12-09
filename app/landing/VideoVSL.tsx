@@ -5,6 +5,7 @@
 // - Arranca solo (sin sonido) 3 segundos después de cargar la página.
 //   Los navegadores bloquean el autoplay CON sonido, por eso aparece el botón "Activar sonido".
 // - Play / Pausa, barra de progreso, volumen, silenciar y pantalla completa.
+// - Mientras se reproduce, los controles se ocultan; tocando el video se pausa y vuelven a aparecer.
 // - Una capa transparente cubre el video para que nadie pueda hacer clic en
 //   logos, títulos, "compartir" ni en videos relacionados de Vimeo (no salen de tu web).
 
@@ -377,9 +378,9 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
           </div>
         )}
 
-        {/* Barra de controles propia (siempre visible) */}
+        {/* Barra de controles: se oculta mientras el video se reproduce y vuelve al pausar */}
         {ready && (
-          <div className={s.controls}>
+          <div className={`${s.controls} ${playing ? s.controlsHidden : ''}`} aria-hidden={playing ? true : undefined}>
             <button type="button" className={s.ctrlBtn} onClick={handlePlayButton} aria-label={playing ? 'Pausar' : 'Reproducir'}>
               {playing ? <IconPause /> : <IconPlay />}
             </button>
