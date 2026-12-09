@@ -2550,6 +2550,25 @@
   will-change: transform;
 }
 
+/* ================= ANTIDESBORDE EN MÓVILES ================= */
+.page {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.grid2 > *,
+.grid3 > *,
+.bioGrid > *,
+.steps > *,
+.credentialsBar > * {
+  min-width: 0;
+}
+
+.bioContent,
+.bioVisual {
+  max-width: 100%;
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width: 860px) {
   .grid2,
@@ -2570,19 +2589,6 @@
 
   .phases::before {
     display: none;
-  }
-
-  /* "Quién te acompaña" centrado en móvil y tablet */
-  .bioContent {
-    text-align: center;
-  }
-
-  .focusChips {
-    justify-content: center;
-  }
-
-  .credentialsBar {
-    text-align: center;
   }
 
   .bioVisual {
@@ -2623,12 +2629,14 @@
     bottom: 16px;
   }
 
-  .revealOn .reveal.fromLeft {
-    translate: -26px 0;
+  /* En móvil las entradas son solo verticales: nada se sale por los lados */
+  .revealOn .reveal.fromLeft,
+  .revealOn .reveal.fromRight {
+    translate: 0 26px;
   }
 
-  .revealOn .reveal.fromRight {
-    translate: 26px 0;
+  .revealOn .stagger > * {
+    translate: 0 12px;
   }
 
   .steps::before {
@@ -2821,3 +2829,21 @@
   }
 }
 
+@media (max-width: 400px) {
+  .brandLogo svg {
+    height: 34px;
+  }
+
+  .headerRight {
+    gap: 8px;
+  }
+
+  .page .headerCta {
+    padding: 7px 12px;
+  }
+
+  .container,
+  .containerNarrow {
+    padding: 0 18px;
+  }
+}
