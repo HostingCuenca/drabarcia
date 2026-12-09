@@ -349,7 +349,7 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
         {ready && !playing && !ended && (
           <button type="button" className={s.bigPlay} onClick={handlePlayButton} aria-label="Reproducir video con sonido">
             <span className={s.bigPlayCircle}><IconPlay /></span>
-            <span className={s.bigPlayText}>Ver mensaje (4 min)</span>
+            <span className={s.bigPlayText}>Ver mensaje (2 min)</span>
           </button>
         )}
 
