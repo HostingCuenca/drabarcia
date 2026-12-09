@@ -1,12 +1,11 @@
 'use client';
 
 // app/landing/Landing.tsx
-// Landing sin menú ni enlaces de salida: la única acción posible es escribir por WhatsApp.
-// Todo enlace a WhatsApp lleva 🌐 delante (en el botón y al inicio del mensaje)
-// para activar el flujo del CRM.
+// Landing sin menú ni enlaces de salida: la única acción es escribir por WhatsApp.
+// Todos los mensajes que se abren en WhatsApp empiezan con 🌐 (activador del CRM).
 
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode, TouchEvent as ReactTouchEvent } from 'react';
 import Image from 'next/image';
 import VideoVSL from './VideoVSL';
 import s from './landing.module.css';
@@ -15,9 +14,9 @@ import s from './landing.module.css';
 
 const WHATSAPP = '593995321569';
 const WHATSAPP_VISIBLE = '+593 99 532 1569';
-const CRM_ICON = '🌐';
+const CRM_PREFIX = '🌐'; // va al inicio del mensaje de WhatsApp, no en los botones
 const HORARIO = 'Lunes a viernes de 16h00 a 20h00';
-const FOTO_DRA = '/assets/dra-barcia-psicologa-clinica.jpg'; // misma foto que usa drabarcia.com
+const FOTO_DRA = '/landing/dra-denisse-barcia.jpg'; // archivo en public/landing/
 
 type TipoPlan = 'individual' | 'pareja';
 
@@ -63,8 +62,8 @@ const TESTIMONIOS: Testimonio[] = [
   { texto: 'Encontrar a la Dra. Barcia fue un antes y un después en mi vida. Su calidez y profesionalismo me ayudaron a entender mis emociones y a construir una mejor versión de mí misma.', autor: 'María R.', desde: 2022 },
   { texto: 'Mi relación de pareja estaba en un punto crítico. Con el acompañamiento de la Dra. Barcia aprendimos a comunicarnos de verdad. Hoy somos más fuertes.', autor: 'Andrea V.', desde: 2024 },
   { texto: 'Gracias a la terapia pude superar mi ansiedad y recuperar el control de mi vida. Cada sesión fue un paso hacia adelante. Eternamente agradecido.', autor: 'Jorge M.', desde: 2023 },
-  { texto: 'Las sesiones online fueron perfectas para mi ritmo de vida. Me sentí escuchado y comprendido desde el primer momento. Muy recomendable.', autor: 'Carlos L.', desde: 2023 },
   { texto: 'El proceso de duelo fue muy difícil, pero tener a la Dra. Barcia como guía hizo toda la diferencia. Su empatía es genuina y se nota en cada sesión.', autor: 'Sofía G.', desde: 2023 },
+  { texto: 'Las sesiones online fueron perfectas para mi ritmo de vida. Me sentí escuchado y comprendido desde el primer momento. Muy recomendable.', autor: 'Carlos L.', desde: 2023 },
   { texto: 'Después de años buscando ayuda profesional, por fin encontré un espacio donde me siento segura. La Dra. Barcia tiene un don para escuchar sin juzgar.', autor: 'Laura P.', desde: 2021 },
   { texto: 'Quería entender más sobre mi situación, porque siempre he tenido apego muy fuerte cuando he estado en pareja, la psicóloga me ayudó a entenderme a mi mismo y superar todos esos miedos al abandono.', autor: 'Patricio L.', desde: 2024 },
   { texto: 'Nunca pensé que hablar con alguien pudiera cambiar tanto mi perspectiva. Me ayudó a entender mis patrones y a soltar lo que no me pertenecía.', autor: 'Daniel F.', desde: 2022 },
@@ -82,9 +81,9 @@ function money(n: number): string {
   return `$${conPuntos}${dec === '00' ? '' : `,${dec}`}`;
 }
 
-// Todo mensaje a WhatsApp empieza con 🌐 (activador del CRM)
+// Todos los mensajes a WhatsApp empiezan con 🌐 (activador del CRM)
 function wa(mensaje: string): string {
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${CRM_ICON} ${mensaje}`)}`;
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${CRM_PREFIX} ${mensaje}`)}`;
 }
 
 type TrackingWindow = Window & {
@@ -108,7 +107,24 @@ function iniciales(nombre: string): string {
   return nombre.replace('.', '').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 }
 
-/* =================== COMPONENTES =================== */
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/* =================== ICONOS =================== */
+
+const IconChat = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z" />
+    <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" strokeWidth="2.6" />
+  </svg>
+);
+
+const IconArrow = ({ dir = 'right' }: { dir?: 'left' | 'right' }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={dir === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
 
 function Logo({ leafStroke = '#FAF8F5' }: { leafStroke?: string }) {
   return (
@@ -126,7 +142,8 @@ function Logo({ leafStroke = '#FAF8F5' }: { leafStroke?: string }) {
 
 const Check = () => <span className={s.checkIcon} aria-hidden="true">✓</span>;
 
-// Botón de WhatsApp: 🌐 siempre delante + efectos (brillo, pulso, elevación)
+/* =================== BOTONES =================== */
+
 type WaVariant = 'primary' | 'sage' | 'outline' | 'light';
 
 interface WaButtonProps {
@@ -139,46 +156,188 @@ interface WaButtonProps {
   children: ReactNode;
 }
 
+// Botón que abre WhatsApp (el mensaje ya lleva 🌐 delante)
 function WaButton({ mensaje, label, variant = 'primary', pulse = false, small = false, className = '', children }: WaButtonProps) {
   const variants: Record<WaVariant, string> = { primary: s.btnPrimary, sage: s.btnSage, outline: s.btnOutline, light: s.btnLight };
-  const variantClass = variants[variant];
   return (
     <a
       href={wa(mensaje)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${s.btn} ${s.btnFx} ${variantClass} ${pulse ? s.btnPulse : ''} ${small ? s.btnSmall : ''} ${className}`}
+      className={`${s.btn} ${s.btnFx} ${variants[variant]} ${pulse ? s.btnPulse : ''} ${small ? s.btnSmall : ''} ${className}`}
       onClick={() => trackContact(label)}
     >
-      <span className={s.waIcon} aria-hidden="true">{CRM_ICON}</span>
+      <span className={s.chatIcon}><IconChat /></span>
       <span>{children}</span>
       <span className={s.btnArrow} aria-hidden="true">→</span>
     </a>
   );
 }
 
-// Botón interno (no sale de la página): baja a una sección
 type ScrollVariant = 'primary' | 'sage' | 'outline';
 
-interface ScrollButtonProps {
-  to: string;
-  variant?: ScrollVariant;
-  pulse?: boolean;
-  children: ReactNode;
-}
-
-function ScrollButton({ to, variant = 'primary', pulse = false, children }: ScrollButtonProps) {
+// Botón interno (no sale de la página): baja a una sección
+function ScrollButton({ to, variant = 'primary', children }: { to: string; variant?: ScrollVariant; children: ReactNode }) {
   const variants: Record<ScrollVariant, string> = { primary: s.btnPrimary, sage: s.btnSage, outline: s.btnOutline };
-  const variantClass = variants[variant];
   return (
     <a
       href={`#${to}`}
-      className={`${s.btn} ${s.btnFx} ${variantClass} ${pulse ? s.btnPulse : ''}`}
-      onClick={(e) => { e.preventDefault(); scrollToId(to); }}
+      className={`${s.btn} ${s.btnFx} ${variants[variant]}`}
+      onClick={(e: ReactMouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        scrollToId(to);
+      }}
     >
       <span>{children}</span>
       <span className={s.btnArrow} aria-hidden="true">→</span>
     </a>
+  );
+}
+
+/* =================== CONTADOR ANIMADO =================== */
+
+function Counter({ to, prefix = '', suffix = '', duration = 1600 }: { to: number; prefix?: string; suffix?: string; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [value, setValue] = useState(to); // en el servidor se muestra el número final
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+    setValue(0);
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setValue(Math.round(eased * to));
+          if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to, duration]);
+
+  return (
+    <span ref={ref}>
+      {prefix}
+      {value}
+      {suffix}
+    </span>
+  );
+}
+
+/* =================== TESTIMONIOS =================== */
+
+const AUTOPLAY_MS = 7000;
+
+function TestimonialsShowcase() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
+  const total = TESTIMONIOS.length;
+
+  const go = (next: number) => setIndex(((next % total) + total) % total);
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion()) return;
+    const id = setTimeout(() => setIndex((i) => (i + 1) % total), AUTOPLAY_MS);
+    return () => clearTimeout(id);
+  }, [index, paused, total]);
+
+  const onTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(dx) > 45) go(index + (dx < 0 ? 1 : -1));
+    touchX.current = null;
+  };
+
+  const t = TESTIMONIOS[index];
+
+  return (
+    <div className={s.showcase}>
+      <div
+        className={s.featured}
+        data-spot=""
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        aria-roledescription="carrusel"
+        aria-label="Testimonios de pacientes"
+      >
+        <span className={s.featuredMark} aria-hidden="true">“</span>
+
+        <div key={index} className={s.featuredSlide} aria-live="polite">
+          <blockquote className={s.featuredQuote}>{t.texto}</blockquote>
+          <div className={s.featuredAuthor}>
+            <span className={s.avatarLg} aria-hidden="true">{iniciales(t.autor)}</span>
+            <span>
+              <strong>{t.autor}</strong>
+              <small>Paciente desde {t.desde}</small>
+            </span>
+          </div>
+        </div>
+
+        <div className={s.featuredNav}>
+          <button type="button" className={s.navBtn} onClick={() => go(index - 1)} aria-label="Testimonio anterior">
+            <IconArrow dir="left" />
+          </button>
+          <span className={s.counter}>
+            <strong>{String(index + 1).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}
+          </span>
+          <button type="button" className={s.navBtn} onClick={() => go(index + 1)} aria-label="Siguiente testimonio">
+            <IconArrow />
+          </button>
+        </div>
+
+        <div className={s.featuredProgress} aria-hidden="true">
+          <span key={index} className={`${s.featuredProgressBar} ${paused ? s.progressPaused : ''}`} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />
+        </div>
+      </div>
+
+      <div className={s.avatarRail} role="tablist" aria-label="Elegir testimonio">
+        {TESTIMONIOS.map((item, i) => (
+          <button
+            key={item.autor}
+            type="button"
+            role="tab"
+            aria-selected={i === index}
+            aria-label={`Testimonio de ${item.autor}`}
+            className={`${s.railBtn} ${i === index ? s.railActive : ''}`}
+            onClick={() => go(i)}
+          >
+            {iniciales(item.autor)}
+          </button>
+        ))}
+      </div>
+
+      {/* Cinta en movimiento con todos los testimonios */}
+      <div className={s.marquee} aria-hidden="true">
+        <div className={s.marqueeTrack}>
+          {[...TESTIMONIOS, ...TESTIMONIOS].map((item, i) => (
+            <div key={`${item.autor}-${i}`} className={s.marqueeCard}>
+              <p>“{item.texto}”</p>
+              <span>
+                <b>{item.autor}</b> · Paciente desde {item.desde}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -215,7 +374,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: '¿Cómo reservo mi horario?',
-    a: `Toca cualquier botón ${CRM_ICON} de esta página: se abrirá WhatsApp con tu mensaje listo. Ahí coordinamos tu horario disponible (${HORARIO.toLowerCase()}) y la forma de pago.`,
+    a: `Toca cualquier botón de WhatsApp de esta página: se abrirá la conversación con tu mensaje listo. Ahí coordinamos tu horario disponible (${HORARIO.toLowerCase()}) y la forma de pago.`,
   },
 ];
 
@@ -223,17 +382,17 @@ const FAQS: { q: string; a: string }[] = [
 
 export default function Landing({ fontClassName = '' }: { fontClassName?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [faqOpen, setFaqOpen] = useState(0);
   const [tipoPlan, setTipoPlan] = useState<TipoPlan>('individual');
   const [fotoOk, setFotoOk] = useState(true);
   const [showSticky, setShowSticky] = useState(false);
   const [revealReady, setRevealReady] = useState(false);
 
-  // Animaciones al hacer scroll (si JS falla, el contenido igual se ve)
+  // Aparición de elementos al hacer scroll (si JS falla, el contenido igual se ve)
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || !('IntersectionObserver' in window) || prefersReducedMotion()) return;
     setRevealReady(true);
     const io = new IntersectionObserver(
       (entries) => {
@@ -250,25 +409,67 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
     return () => io.disconnect();
   }, []);
 
-  // Barra fija de WhatsApp: aparece al pasar el video
+  // Barra de progreso de lectura + botón fijo de WhatsApp
   useEffect(() => {
-    const onScroll = () => setShowSticky(window.scrollY > 700);
-    onScroll();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? window.scrollY / max : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${pct})`;
+      setShowSticky(window.scrollY > 700);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
-  const R = s.reveal; // atajo
+  // Luz que sigue al cursor en las tarjetas marcadas con data-spot
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const card = (e.target as Element).closest<HTMLElement>('[data-spot]');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+
+  const R = s.reveal;
 
   return (
-    <div ref={rootRef} data-landing-root="" className={`${s.page} ${revealReady ? s.revealOn : ''} ${fontClassName}`}>
+    <div
+      ref={rootRef}
+      data-landing-root=""
+      className={`${s.page} ${revealReady ? s.revealOn : ''} ${fontClassName}`}
+      onPointerMove={onPointerMove}
+    >
       {/* Protección: si el layout general del sitio tuviera menú o pie, se ocultan en esta página */}
       <style>{`body:has([data-landing-root]) :is(nav, header, footer):not([data-landing-root] *){display:none!important}`}</style>
+
+      <div className={s.scrollProgress} aria-hidden="true">
+        <div ref={progressRef} className={s.scrollProgressBar} />
+      </div>
 
       {/* ================= HEADER (sin menú) ================= */}
       <header className={s.header}>
         <div className={`${s.container} ${s.headerInner}`}>
-          <a href="#inicio" className={s.brandLogo} aria-label="Ir al inicio" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+          <a
+            href="#inicio"
+            className={s.brandLogo}
+            aria-label="Ir al inicio"
+            onClick={(e: ReactMouseEvent<HTMLAnchorElement>) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             <Logo />
           </a>
           <div className={s.headerRight}>
@@ -276,7 +477,9 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
               <span className={s.trustDot} />
               <span>Atención 100% Online • Confidencialidad Clínica</span>
             </div>
-            <WaButton mensaje={MSG_GENERAL} label="Header" small className={s.headerCta}>Agendar</WaButton>
+            <WaButton mensaje={MSG_GENERAL} label="Header" small className={s.headerCta}>
+              Agendar
+            </WaButton>
           </div>
         </div>
       </header>
@@ -284,17 +487,23 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
       <main>
         {/* ================= 1. HERO + VSL ================= */}
         <section id="inicio" className={`${s.section} ${s.hero}`}>
-          <div className={s.heroGlow} aria-hidden="true" />
+          <div className={s.orbs} aria-hidden="true">
+            <span className={`${s.orb} ${s.orb1}`} />
+            <span className={`${s.orb} ${s.orb2}`} />
+            <span className={`${s.orb} ${s.orb3}`} />
+          </div>
+          <svg className={`${s.leaf} ${s.leafA}`} viewBox="0 0 40 60" aria-hidden="true"><path d="M20 2C6 18 4 40 20 58 36 40 34 18 20 2Z" /><path d="M20 8v48" /></svg>
+          <svg className={`${s.leaf} ${s.leafB}`} viewBox="0 0 40 60" aria-hidden="true"><path d="M20 2C6 18 4 40 20 58 36 40 34 18 20 2Z" /><path d="M20 8v48" /></svg>
+
           <div className={s.container}>
             <span className={`${s.eyebrow} ${s.fadeUp}`}>Psicología Clínica Humanista e Integrativa • Atención Online</span>
 
-            <h1 className={s.fadeUp} style={{ animationDelay: '0.08s' }}>
-              No tienes que seguir cargando en silencio con lo que hoy <em className={s.accent}>te roba la paz.</em>
+            <h1 className={`${s.heroTitle} ${s.fadeUp}`} style={{ animationDelay: '0.08s' }}>
+              No tienes que seguir cargando en silencio con lo que hoy te roba la paz.
             </h1>
 
             <p className={`${s.heroSub} ${s.fadeUp}`} style={{ animationDelay: '0.16s' }}>
-              Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o
-              reconstruir tu relación de pareja con el acompañamiento de <strong>más de 20 años de experiencia clínica</strong>.
+              Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o reconstruir tu relación de pareja con el acompañamiento de más de 20 años de experiencia clínica.
             </p>
 
             <div className={s.fadeUp} style={{ animationDelay: '0.24s' }}>
@@ -302,21 +511,35 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
 
             <p className={s.videoCaption}>
-              🔊 El video inicia sin sonido: toca <strong>“Activar sonido”</strong> para escucharlo. Son 4 minutos que pueden cambiar cómo te sientes.
+              🔊 El video inicia sin sonido: toca <strong>“Activar sonido”</strong> para escucharlo. Son solo 2 minutos que pueden cambiar cómo te sientes.
             </p>
 
             <div className={s.heroCtaGroup}>
-              <WaButton mensaje={MSG_GENERAL} label="Hero" pulse>Agendar mi primera sesión</WaButton>
+              <WaButton mensaje={MSG_GENERAL} label="Hero" pulse>
+                Agendar mi primera sesión
+              </WaButton>
               <span className={s.ctaMicrocopy}>
                 Individual {money(PRECIO.individual)} • Pareja {money(PRECIO.pareja)} • Sesiones de 60 min • {HORARIO}
               </span>
             </div>
 
             <div className={s.trustStrip}>
-              <div><strong>+20 años</strong><span>de experiencia clínica</span></div>
-              <div><strong>100% online</strong><span>desde Ecuador o el exterior</span></div>
-              <div><strong>60 minutos</strong><span>de atención exclusiva</span></div>
-              <div><strong>Confidencial</strong><span>y libre de juicios</span></div>
+              <div data-spot="">
+                <strong><Counter to={20} prefix="+" /> años</strong>
+                <span>de experiencia clínica</span>
+              </div>
+              <div data-spot="">
+                <strong><Counter to={100} suffix="%" /> online</strong>
+                <span>desde Ecuador o el exterior</span>
+              </div>
+              <div data-spot="">
+                <strong><Counter to={60} /> minutos</strong>
+                <span>de atención exclusiva</span>
+              </div>
+              <div data-spot="">
+                <strong>Confidencial</strong>
+                <span>y libre de juicios</span>
+              </div>
             </div>
           </div>
         </section>
@@ -330,7 +553,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
 
             <div className={s.grid2}>
-              <div className={`${s.painCard} ${R}`}>
+              <div className={`${s.painCard} ${R}`} data-spot="">
                 <span className={s.tag}>Terapia Individual</span>
                 <h3>Cuando sientes que tu mundo interno pesa demasiado</h3>
                 <ul className={s.checkList}>
@@ -341,7 +564,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                 </ul>
               </div>
 
-              <div className={`${s.painCard} ${R}`} style={{ transitionDelay: '0.1s' }}>
+              <div className={`${s.painCard} ${R}`} style={{ transitionDelay: '0.1s' }} data-spot="">
                 <span className={s.tag}>Terapia de Pareja</span>
                 <h3>Cuando la relación duele más de lo que acompaña</h3>
                 <ul className={s.checkList}>
@@ -413,13 +636,13 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
               <p>El acompañamiento profesional lo pongo yo, pero la verdadera magia de tu transformación la construyes tú paso a paso.</p>
             </div>
 
-            <div className={s.grid3}>
+            <div className={`${s.grid3} ${s.phases}`}>
               {[
                 ['Contención y Claridad', 'Desde la primera sesión cuentas con un espacio confidencial donde puedes soltar la armadura con total libertad. Ordenamos lo que hoy sientes abrumador para que salgas con alivio y dirección.'],
                 ['Comprensión Profunda', 'Identificamos los patrones emocionales, heridas o dinámicas de pareja que hoy te frenan. Integramos distintas herramientas terapéuticas ajustadas a lo que tú realmente necesitas.'],
                 ['Autonomía Emocional', 'Mi objetivo no es que dependas de la terapia para siempre, sino ayudarte a despertar tus propios recursos internos para poner límites sanos y sostener relaciones equilibradas.'],
               ].map(([titulo, texto], i) => (
-                <div key={titulo} className={`${s.phaseCard} ${R}`} style={{ transitionDelay: `${i * 0.1}s` }}>
+                <div key={titulo} className={`${s.phaseCard} ${R}`} style={{ transitionDelay: `${i * 0.12}s` }} data-spot="">
                   <div className={s.phaseNum}>{i + 1}</div>
                   <h3>{titulo}</h3>
                   <p>{texto}</p>
@@ -429,19 +652,21 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
           </div>
         </section>
 
-        {/* ================= 5. BIO ================= */}
-        <section className={`${s.section} ${s.bgWhite}`}>
+        {/* ================= 5. PERFIL PROFESIONAL ================= */}
+        <section className={`${s.section} ${s.bgWhite} ${s.bioSection}`}>
           <div className={s.container}>
             <div className={s.bioGrid}>
-              <div className={`${s.bioPhotoWrap} ${R}`}>
+              <div className={`${s.bioVisual} ${R}`}>
+                <span className={s.bioRing} aria-hidden="true" />
+                <span className={s.bioBlobBg} aria-hidden="true" />
                 <div className={s.bioPhotoFrame}>
                   {fotoOk ? (
                     <Image
                       src={FOTO_DRA}
-                      alt="Dra. Denisse Barcia - Psicóloga Clínica"
+                      alt="Dra. Denisse Barcia, psicóloga clínica, en su espacio de atención online"
                       fill
-                      sizes="(max-width: 860px) 420px, 460px"
-                      style={{ objectFit: 'cover' }}
+                      sizes="(max-width: 860px) 90vw, 460px"
+                      style={{ objectFit: 'cover', objectPosition: '50% 25%' }}
                       onError={() => setFotoOk(false)}
                     />
                   ) : (
@@ -451,26 +676,35 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                     </div>
                   )}
                 </div>
-                <div className={s.photoBadge}>
+                <div className={`${s.floatBadge} ${s.floatBadgeA}`}>
                   <strong>+20</strong>
-                  <span>años acompañando procesos</span>
+                  <span>años de experiencia clínica</span>
+                </div>
+                <div className={`${s.floatBadge} ${s.floatBadgeB}`}>
+                  <span className={s.liveDot} aria-hidden="true" />
+                  <span>Atención 100% online</span>
                 </div>
               </div>
 
               <div className={`${s.bioContent} ${R}`}>
                 <span className={s.eyebrow}>Quién te acompaña</span>
-                <h2>Hola, soy Denisse Barcia. Psicóloga clínica con más de 20 años de experiencia</h2>
+                <h2>Dra. Denisse Barcia</h2>
+                <p className={s.bioRole}>Psicóloga clínica · Adultos y parejas</p>
 
-                <p>Mi vocación no nació en un aula universitaria; nació en casa. Desde niña vi a mi padre —con su uniforme de piloto— estudiando con disciplina su segunda carrera: Psicología Educativa. Mi hermana gemela y yo éramos sus “conejitos de indias” para practicar los test psicológicos. Ahí nació mi profundo interés por comprender al ser humano.</p>
+                <p>Cuento con <strong>más de 20 años de experiencia clínica</strong> acompañando a adultos y parejas en procesos de ansiedad, duelo, autoestima y crisis de relación.</p>
 
-                <p>La vida da giros inesperados: fui madre a los 20 años, remé contra corriente y a los 27 me gradué para iniciar mi camino profesional. Poco tiempo después atravesé un divorcio muy conflictivo. Y aunque ya era psicóloga, entendí algo que ningún libro enseña: <strong>los títulos no te eximen de los golpes de la vida</strong>. A mí también me tocó buscar apoyo profesional y reconstruirme.</p>
+                <p>Trabajo desde un <strong>enfoque humanista e integrativo</strong>: cada proceso se adapta a tu historia, a tu ritmo y a lo que realmente necesitas, en un espacio cálido, confidencial y libre de juicios.</p>
 
-                <p>Esa vivencia marcó para siempre mi manera de ejercer. Porque la verdadera empatía no nace solo de la teoría, sino de haber transitado la tormenta y haber sabido salir de ella.</p>
+                <p>Atiendo exclusivamente en modalidad online, con el mismo encuadre y la misma calidad clínica en cada sesión, para acompañarte desde donde estés, en Ecuador o en el exterior.</p>
 
-                <p>Hoy atiendo 100% en línea para que puedas conectarte desde la intimidad de tu hogar —donde a veces incluso mis gatos nos acompañan aportando calidez al espacio— con la certeza de que tus sentimientos jamás serán invalidados.</p>
+                <ul className={s.focusChips}>
+                  {['Ansiedad y estrés', 'Duelos y pérdidas', 'Autoestima y límites', 'Terapia de pareja', 'Gestión emocional', 'Transiciones de vida'].map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
 
                 <div className={s.credentialsBar}>
-                  <div className={s.credItem}><strong>+20 Años</strong><span>De trayectoria clínica comprobada</span></div>
+                  <div className={s.credItem}><strong>+20 Años</strong><span>De trayectoria clínica</span></div>
                   <div className={s.credItem}><strong>Humanista</strong><span>Enfoque integrativo y personalizado</span></div>
                   <div className={s.credItem}><strong>100% Online</strong><span>Privacidad desde tu hogar</span></div>
                 </div>
@@ -489,7 +723,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
 
             <div className={s.grid2}>
-              <div className={`${s.pricingCard} ${R}`}>
+              <div className={`${s.pricingCard} ${R}`} data-spot="">
                 <div>
                   <span className={s.pricingBadge}>Modalidad 1 a 1</span>
                   <h3>Terapia Individual</h3>
@@ -510,16 +744,12 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                   </ul>
                 </div>
 
-                <WaButton
-                  mensaje={`Hola Dra. Denisse, vi su video y deseo agendar una primera sesión de Terapia Individual (${money(PRECIO.individual)}).`}
-                  label="Terapia Individual"
-                  pulse
-                >
+                <WaButton mensaje={`Hola Dra. Denisse, vi su video y deseo agendar una primera sesión de Terapia Individual (${money(PRECIO.individual)}).`} label="Terapia Individual" pulse>
                   Reservar Terapia Individual
                 </WaButton>
               </div>
 
-              <div className={`${s.pricingCard} ${s.featured} ${R}`} style={{ transitionDelay: '0.1s' }}>
+              <div className={`${s.pricingCard} ${s.featuredCard} ${R}`} style={{ transitionDelay: '0.1s' }} data-spot="">
                 <div>
                   <span className={s.pricingBadge}>Modalidad Conjunta</span>
                   <h3>Terapia de Pareja</h3>
@@ -540,12 +770,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                   </ul>
                 </div>
 
-                <WaButton
-                  mensaje={`Hola Dra. Denisse, vimos su video y deseamos agendar una primera sesión de Terapia de Pareja (${money(PRECIO.pareja)}).`}
-                  label="Terapia de Pareja"
-                  variant="sage"
-                  pulse
-                >
+                <WaButton mensaje={`Hola Dra. Denisse, vimos su video y deseamos agendar una primera sesión de Terapia de Pareja (${money(PRECIO.pareja)}).`} label="Terapia de Pareja" variant="sage" pulse>
                   Reservar Terapia de Pareja
                 </WaButton>
               </div>
@@ -567,11 +792,11 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
             <div className={s.steps}>
               {[
-                [`${CRM_ICON}`, 'Escríbeme por WhatsApp', 'Toca cualquier botón de esta página y se abrirá WhatsApp con tu mensaje listo.'],
+                ['💬', 'Escríbeme por WhatsApp', 'Toca cualquier botón de esta página y se abrirá WhatsApp con tu mensaje listo.'],
                 ['📅', 'Elige tu horario', 'Coordinamos el día y la hora que mejor te funcionen, de lunes a viernes entre 16h00 y 20h00.'],
                 ['💻', 'Conéctate desde casa', 'Recibes el enlace de tu videollamada privada y empezamos tu sesión de 60 minutos.'],
               ].map(([icono, titulo, texto], i) => (
-                <div key={titulo} className={`${s.step} ${R}`} style={{ transitionDelay: `${i * 0.1}s` }}>
+                <div key={titulo} className={`${s.step} ${R}`} style={{ transitionDelay: `${i * 0.12}s` }} data-spot="">
                   <span className={s.stepIcon} aria-hidden="true">{icono}</span>
                   <span className={s.stepNum}>Paso {i + 1}</span>
                   <h3>{titulo}</h3>
@@ -592,20 +817,14 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
 
             <div className={s.tabs} role="tablist" aria-label="Tipo de plan">
+              <span className={`${s.tabSlider} ${tipoPlan === 'pareja' ? s.tabSliderRight : ''}`} aria-hidden="true" />
               {(
                 [
                   ['individual', 'Individual'],
                   ['pareja', 'Pareja'],
                 ] as const
               ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tipoPlan === key}
-                  className={`${s.tab} ${tipoPlan === key ? s.tabActive : ''}`}
-                  onClick={() => setTipoPlan(key)}
-                >
+                <button key={key} type="button" role="tab" aria-selected={tipoPlan === key} className={`${s.tab} ${tipoPlan === key ? s.tabActive : ''}`} onClick={() => setTipoPlan(key)}>
                   {label}
                 </button>
               ))}
@@ -617,7 +836,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                 const esMejorValor = i === PLANES[tipoPlan].length - 1;
                 const etiqueta = tipoPlan === 'individual' ? 'Individual' : 'de Pareja';
                 return (
-                  <div key={plan.nombre} className={`${s.planCard} ${s.planEnter} ${esMejorValor ? s.planBest : ''}`} style={{ animationDelay: `${i * 0.08}s` }}>
+                  <div key={plan.nombre} className={`${s.planCard} ${s.planEnter} ${esMejorValor ? s.planBest : ''}`} style={{ animationDelay: `${i * 0.08}s` }} data-spot="">
                     {esMejorValor && <span className={s.planRibbon}>Menor valor por sesión</span>}
                     <h3>{plan.nombre}</h3>
                     <p className={s.planMeta}>{plan.sesiones} sesiones · {plan.dias} días</p>
@@ -650,27 +869,15 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
         </section>
 
         {/* ================= 9. TESTIMONIOS ================= */}
-        <section className={`${s.section} ${s.bgWhite}`}>
+        <section className={`${s.section} ${s.testimonialsSection}`}>
           <div className={s.container}>
             <div className={`${s.sectionHeader} ${R}`}>
               <span className={s.eyebrow}>Lo que dicen mis pacientes</span>
               <h2>Lo que sucede cuando te das el permiso de pedir ayuda</h2>
             </div>
 
-            <div className={s.testimonialsGrid}>
-              {TESTIMONIOS.map((t, i) => (
-                <figure key={t.autor} className={`${s.quoteCard} ${R}`} style={{ transitionDelay: `${(i % 3) * 0.08}s` }}>
-                  <div className={s.quoteMark} aria-hidden="true">“</div>
-                  <blockquote>{t.texto}</blockquote>
-                  <figcaption className={s.quoteFooter}>
-                    <span className={s.avatar} aria-hidden="true">{iniciales(t.autor)}</span>
-                    <span>
-                      <strong>{t.autor}</strong>
-                      <small>Paciente desde {t.desde}</small>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
+            <div className={R}>
+              <TestimonialsShowcase />
             </div>
 
             <div className={`${s.inlineCta} ${R}`}>
@@ -710,12 +917,20 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
 
         {/* ================= 11. CIERRE ================= */}
         <section className={`${s.section} ${s.closing}`}>
+          <div className={s.orbs} aria-hidden="true">
+            <span className={`${s.orb} ${s.orb2}`} />
+            <span className={`${s.orb} ${s.orb3}`} />
+          </div>
           <div className={`${s.container} ${R}`}>
             <h2>El acompañamiento lo pongo yo; el primer paso hacia tu paz lo das tú</h2>
             <p>Hoy tienes dos caminos: cerrar esta página y seguir intentando sostener todo en silencio esperando que el tiempo lo resuelva solo… o regalarte un espacio seguro, profesional y humano para empezar a sanar de verdad.</p>
             <div className={s.closingCtas}>
-              <WaButton mensaje={MSG_GENERAL} label="Cierre" pulse>Agendar mi sesión por WhatsApp</WaButton>
-              <ScrollButton to="modalidades" variant="outline">Ver modalidades y precios</ScrollButton>
+              <WaButton mensaje={MSG_GENERAL} label="Cierre" pulse>
+                Agendar mi sesión por WhatsApp
+              </WaButton>
+              <ScrollButton to="modalidades" variant="outline">
+                Ver modalidades y precios
+              </ScrollButton>
             </div>
           </div>
         </section>
@@ -724,19 +939,21 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
       {/* ================= FOOTER (sin enlaces de salida) ================= */}
       <footer className={s.footer}>
         <div className={s.container}>
-          <div className={s.footerLogo}><Logo leafStroke="#FFFFFF" /></div>
+          <div className={s.footerLogo}>
+            <Logo leafStroke="#FFFFFF" />
+          </div>
           <p>Atención Psicológica 100% Online • {HORARIO}</p>
           <p className={s.footerWa}>
             <a href={wa(MSG_GENERAL)} target="_blank" rel="noopener noreferrer" onClick={() => trackContact('Footer')}>
-              {CRM_ICON} WhatsApp: {WHATSAPP_VISIBLE}
+              WhatsApp: {WHATSAPP_VISIBLE}
             </a>
           </p>
           <p>Confidencialidad y Ética Profesional • © {new Date().getFullYear()} Dra. Denisse Barcia. Todos los derechos reservados.</p>
         </div>
       </footer>
 
-      {/* ================= CTA FIJO DE WHATSAPP ================= */}
-      <div className={`${s.stickyCta} ${showSticky ? s.stickyVisible : ''}`} aria-hidden={!showSticky}>
+      {/* ================= BOTÓN FIJO DE WHATSAPP ================= */}
+      <div className={`${s.stickyCta} ${showSticky ? s.stickyVisible : ''}`}>
         <WaButton mensaje={MSG_GENERAL} label="CTA fijo" pulse className={s.stickyBtn}>
           Agenda tu sesión por WhatsApp
         </WaButton>
