@@ -1,5 +1,5 @@
-// app/landing/page.tsx
-// URL pública: https://www.drabarcia.com/landing
+// app/psicologaclinica/page.tsx
+// URL pública: https://www.drabarcia.com/psicologaclinica
 
 import type { Metadata } from 'next';
 import { Lora, Plus_Jakarta_Sans } from 'next/font/google';
@@ -24,12 +24,12 @@ export const metadata: Metadata = {
   title: 'Dra. Denisse Barcia | Psicología Clínica Online — Adultos y Parejas',
   description:
     'Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o reconstruir tu relación de pareja con más de 20 años de experiencia clínica. Sesiones online de 60 minutos.',
-  alternates: { canonical: '/landing' },
+  alternates: { canonical: '/psicologaclinica' },
   openGraph: {
     title: 'Dra. Denisse Barcia | Psicología Clínica Online',
     description:
       'Terapia individual ($80) y de pareja ($100), 100% online. Sesiones de 60 minutos con más de 20 años de experiencia clínica.',
-    url: '/landing',
+    url: '/psicologaclinica',
     locale: 'es_EC',
     type: 'website',
   },
