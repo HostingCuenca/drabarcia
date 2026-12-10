@@ -12,7 +12,7 @@
 // - Una capa transparente cubre el video para que nadie pueda hacer clic en
 //   logos, títulos, "compartir" ni en videos relacionados de Vimeo (no salen de tu web).
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import posterImg from './assets/dra-denisse-barcia.jpg';
 import type { ChangeEvent, CSSProperties } from 'react';
@@ -40,7 +40,7 @@ const PLAYER_SRC =
   }).toString();
 
 /* ---------- Tipos mínimos de la API de Vimeo ---------- */
-type VimeoEvent = 'play' | 'pause' | 'ended' | 'timeupdate';
+type VimeoEvent = 'play' | 'pause' | 'ended' | 'timeupdate' | 'bufferstart' | 'bufferend';
 
 interface VimeoTimeData {
   seconds: number;
@@ -59,6 +59,9 @@ interface VimeoPlayer {
   setVolume(volume: number): Promise<number>;
   setCurrentTime(seconds: number): Promise<number>;
   getDuration(): Promise<number>;
+  getPaused(): Promise<boolean>;
+  getEnded(): Promise<boolean>;
+  getCurrentTime(): Promise<number>;
   requestFullscreen(): Promise<void>;
 }
 
@@ -153,6 +156,9 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const busyRef = useRef(false); // evita que dos clics seguidos se pisen
+  const bufferingRef = useRef(false);
 
   /* Carga diferida: el reproductor se activa en la primera interacción de la persona */
   useEffect(() => {
@@ -184,6 +190,8 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
         created.on('play', () => { setPlaying(true); setEnded(false); });
         created.on('pause', () => setPlaying(false));
         created.on('ended', () => { setPlaying(false); setEnded(true); });
+        created.on('bufferstart', () => { bufferingRef.current = true; setBuffering(true); });
+        created.on('bufferend', () => { bufferingRef.current = false; setBuffering(false); });
         created.on('timeupdate', (d) => {
           setCurrent(d.seconds);
           if (d.duration) setDuration(d.duration);
@@ -223,7 +231,7 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
       clearTimeout(timer);
       if (player) {
         const p = player;
-        (['play', 'pause', 'ended', 'timeupdate'] as const).forEach((ev) => p.off(ev));
+        (['play', 'pause', 'ended', 'timeupdate', 'bufferstart', 'bufferend'] as const).forEach((ev) => p.off(ev));
       }
     };
   }, [activated]);
@@ -252,42 +260,61 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   }, []);
 
   /* Activa el sonido y reinicia desde el principio (lo que se vio en silencio no se pierde) */
-  const enableSound = useCallback(async () => {
+  // Ejecuta una acción del reproductor sin que otro clic la interrumpa
+  const runExclusive = async (action: (p: VimeoPlayer) => Promise<void>) => {
     const p = playerRef.current;
-    if (!p) return;
+    if (!p || busyRef.current) return;
+    busyRef.current = true;
     userActedRef.current = true;
-    const v = volume > 0 ? volume : 0.8;
-    setAutoMuted(false);
-    setMuted(false);
-    setVolume(v);
     try {
+      await action(p);
+    } catch {
+      // sin acción: el estado real se vuelve a leer abajo
+    } finally {
+      try {
+        const paused = await p.getPaused();
+        setPlaying(!paused);
+      } catch {}
+      busyRef.current = false;
+    }
+  };
+
+  // Activa el sonido. Si el video ya avanzó en silencio, vuelve al inicio para escucharlo completo.
+  const enableSound = () =>
+    runExclusive(async (p) => {
+      const v = volume > 0 ? volume : 0.8;
+      setAutoMuted(false);
+      setMuted(false);
+      setVolume(v);
       await p.setMuted(false);
       await p.setVolume(v);
-      await p.setCurrentTime(0);
-      await p.play();
-    } catch {
-      // Si el navegador no deja reproducir con sonido, seguimos en silencio
-      setMuted(true);
-      setAutoMuted(true);
-      p.setMuted(true).then(() => p.play()).catch(() => {});
-    }
-  }, [volume]);
-
-  const togglePlay = useCallback(async () => {
-    const p = playerRef.current;
-    if (!p) return;
-    userActedRef.current = true;
-    try {
-      if (ended) {
-        await p.setCurrentTime(0);
+      const t = await p.getCurrentTime();
+      if (t > 1.5) await p.setCurrentTime(0);
+      try {
         await p.play();
-      } else if (playing) {
-        await p.pause();
-      } else {
+      } catch {
+        // Si el navegador no deja reproducir con sonido, seguimos en silencio
+        setMuted(true);
+        setAutoMuted(true);
+        await p.setMuted(true);
         await p.play();
       }
-    } catch {}
-  }, [ended, playing]);
+    });
+
+  // Reproduce o pausa según el estado REAL del reproductor (no el último evento recibido)
+  const togglePlay = () =>
+    runExclusive(async (p) => {
+      const isEnded = await p.getEnded();
+      if (isEnded || ended) {
+        await p.setCurrentTime(0);
+        await p.play();
+        return;
+      }
+      const paused = await p.getPaused();
+      if (paused) await p.play();
+      else if (bufferingRef.current) return; // está cargando: un clic aquí no debe pausarlo
+      else await p.pause();
+    });
 
   const handleMainClick = () => {
     if (autoMuted && !ended) enableSound();
@@ -295,7 +322,7 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   };
 
   const handlePlayButton = () => {
-    if (!playing && autoMuted && !ended) enableSound();
+    if (autoMuted && !ended) enableSound();
     else togglePlay();
   };
 
@@ -418,6 +445,12 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
             <span className={s.bigPlayCircle}><IconPlay /></span>
             <span className={s.bigPlayText}>Ver mensaje (2 min)</span>
           </button>
+        )}
+
+        {ready && buffering && !ended && (
+          <div className={s.bufferSpin} aria-label="Cargando video">
+            <span className={s.spinner} />
+          </div>
         )}
 
         {ready && playing && autoMuted && (
