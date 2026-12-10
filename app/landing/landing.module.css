@@ -652,6 +652,20 @@
   z-index: 1;
 }
 
+.bufferSpin {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bufferSpin .spinner {
+  width: 30px;
+  height: 30px;
+  border-width: 3px;
+}
+
 /* Barra de controles */
 .controlsHidden {
   opacity: 0;
