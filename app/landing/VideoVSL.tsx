@@ -2,7 +2,10 @@
 
 // app/landing/VideoVSL.tsx
 // Reproductor de Vimeo con controles propios:
-// - Arranca solo (sin sonido) 3 segundos después de cargar la página.
+// - Rendimiento: el reproductor de Vimeo (JS pesado + cookies de terceros) NO se descarga al abrir
+//   la página. Se carga en la primera interacción (mover el mouse, tocar, hacer scroll o una tecla)
+//   o al tocar el video. Mientras tanto se muestra una portada con la foto de la doctora.
+// - Arranca solo (sin sonido) 3 segundos después de cargar la página (o apenas se carga el reproductor).
 //   Los navegadores bloquean el autoplay CON sonido, por eso aparece el botón "Activar sonido".
 // - Play / Pausa, barra de progreso, volumen, silenciar y pantalla completa.
 // - Mientras se reproduce, los controles se ocultan; tocando el video se pausa y vuelven a aparecer.
@@ -10,6 +13,8 @@
 //   logos, títulos, "compartir" ni en videos relacionados de Vimeo (no salen de tu web).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import posterImg from './assets/dra-denisse-barcia.jpg';
 import type { ChangeEvent, CSSProperties } from 'react';
 import s from './landing.module.css';
 
@@ -134,7 +139,10 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<VimeoPlayer | null>(null);
   const userActedRef = useRef(false);
+  const mountedAtRef = useRef(0);
+  const startWithSoundRef = useRef(false);
 
+  const [activated, setActivated] = useState(false); // ¿ya se cargó el reproductor de Vimeo?
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -146,9 +154,22 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  /* Inicializa Vimeo + autoplay a los 3 s */
+  /* Carga diferida: el reproductor se activa en la primera interacción de la persona */
   useEffect(() => {
-    const mountedAt = performance.now();
+    mountedAtRef.current = performance.now();
+    const events = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'keydown', 'wheel'] as const;
+    const activate = () => {
+      setActivated(true);
+      events.forEach((ev) => window.removeEventListener(ev, activate));
+    };
+    events.forEach((ev) => window.addEventListener(ev, activate, { passive: true }));
+    return () => events.forEach((ev) => window.removeEventListener(ev, activate));
+  }, []);
+
+  /* Inicializa Vimeo + autoplay (sin sonido) a los 3 s de cargar la página */
+  useEffect(() => {
+    if (!activated) return;
+    const mountedAt = mountedAtRef.current;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let player: VimeoPlayer | undefined;
@@ -172,6 +193,22 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
           if (cancelled) return;
           setReady(true);
           created.getDuration().then(setDuration).catch(() => {});
+          // Si la persona tocó la portada, el video arranca de inmediato y con sonido
+          if (startWithSoundRef.current) {
+            userActedRef.current = true;
+            setAutoMuted(false);
+            setMuted(false);
+            created
+              .setMuted(false)
+              .then(() => created.setVolume(0.8))
+              .then(() => created.play())
+              .catch(() => {
+                setMuted(true);
+                setAutoMuted(true);
+                created.setMuted(true).then(() => created.play()).catch(() => {});
+              });
+            return;
+          }
           const wait = Math.max(0, AUTOPLAY_DELAY_MS - (performance.now() - mountedAt));
           timer = setTimeout(() => {
             if (userActedRef.current) return; // si ya tocó algo, respetamos su elección
@@ -189,7 +226,15 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
         (['play', 'pause', 'ended', 'timeupdate'] as const).forEach((ev) => p.off(ev));
       }
     };
-  }, []);
+  }, [activated]);
+
+  // Toque en la portada antes de que cargue el reproductor: carga y reproduce con sonido
+  const [posterClicked, setPosterClicked] = useState(false);
+  const handlePosterClick = () => {
+    startWithSoundRef.current = true;
+    setPosterClicked(true);
+    setActivated(true);
+  };
 
   /* Estado de pantalla completa */
   useEffect(() => {
@@ -318,15 +363,17 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
   return (
     <div className={s.vslWrapper}>
       <div ref={frameRef} className={`${s.videoFrame} ${isFullscreen ? s.videoFrameFs : ''}`}>
-        <iframe
-          ref={iframeRef}
-          src={PLAYER_SRC}
-          title="Mensaje de la Dra. Denisse Barcia"
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-          referrerPolicy="strict-origin-when-cross-origin"
-          tabIndex={-1}
-          className={s.videoIframe}
-        />
+        {activated && (
+          <iframe
+            ref={iframeRef}
+            src={PLAYER_SRC}
+            title="Mensaje de la Dra. Denisse Barcia"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            referrerPolicy="strict-origin-when-cross-origin"
+            tabIndex={-1}
+            className={s.videoIframe}
+          />
+        )}
 
         {/* Capa que bloquea los enlaces de Vimeo y controla play/pausa */}
         <button
@@ -337,8 +384,27 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
           disabled={!ready}
         />
 
+        {/* Portada liviana mientras el reproductor no está listo */}
         {!ready && !error && (
-          <div className={s.videoState} aria-hidden="true"><span className={s.spinner} /></div>
+          <div className={s.poster}>
+            <Image
+              src={posterImg}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 860px) 100vw, 820px"
+              style={{ objectFit: 'cover', objectPosition: '50% 12%' }}
+            />
+            <span className={s.posterShade} aria-hidden="true" />
+            {posterClicked ? (
+              <span className={s.spinner} aria-label="Cargando video" />
+            ) : (
+              <button type="button" className={s.posterPlay} onClick={handlePosterClick} aria-label="Reproducir el mensaje de la Dra. Denisse Barcia">
+                <span className={s.bigPlayCircle}><IconPlay /></span>
+                <span className={s.bigPlayText}>Ver mensaje (2 min)</span>
+              </button>
+            )}
+          </div>
         )}
 
         {error && (
@@ -380,7 +446,7 @@ export default function VideoVSL({ onCtaClick }: VideoVSLProps) {
 
         {/* Barra de controles: se oculta mientras el video se reproduce y vuelve al pausar */}
         {ready && (
-          <div className={`${s.controls} ${playing ? s.controlsHidden : ''}`} aria-hidden={playing ? true : undefined}>
+          <div className={`${s.controls} ${playing ? s.controlsHidden : ''}`}>
             <button type="button" className={s.ctrlBtn} onClick={handlePlayButton} aria-label={playing ? 'Pausar' : 'Reproducir'}>
               {playing ? <IconPause /> : <IconPlay />}
             </button>
