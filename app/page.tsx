@@ -6,6 +6,8 @@ import heroImg from "./heroimagen.png";
 import { trackMeta } from "./lib/analytics";
 import { whatsappLink } from "./lib/site";
 
+import logoDB from './psicologaclinica/assets/LOGO DB.svg';
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [waName, setWaName] = useState("");
@@ -113,7 +115,8 @@ export default function Home() {
         <div className="shell py-4 flex items-center justify-between">
           <a href="#inicio" className="flex items-center">
             <img
-              src="/assets/LOGO-DENISSE-BARCIA.svg"
+              /*src="/assets/LOGO-DENISSE-BARCIA.svg"*/
+              src={logoDB.src}
               alt="Dra. Denisse Barcia - Psicología Clínica"
               className="h-11 md:h-12 w-auto object-contain"
             />
