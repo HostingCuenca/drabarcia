@@ -123,16 +123,11 @@ const IconArrow = ({ dir = 'right' }: { dir?: 'left' | 'right' }) => (
   </svg>
 );
 
-// Logo: monograma DB (archivo en ./assets) + nombre en texto
+// Logo: monograma DB (archivo en ./assets)
 function Logo() {
   return (
     <span className={s.logo}>
-      <Image src={logoDB} alt="" className={s.logoMark} priority />
-      <span className={s.logoDivider} aria-hidden="true" />
-      <span className={s.logoText}>
-        <span className={s.logoName}>Dra. Denisse Barcia</span>
-        <span className={s.logoSub}>Psicología Clínica</span>
-      </span>
+      <Image src={logoDB} alt="Dra. Denisse Barcia - Psicología Clínica" className={s.logoMark} priority />
     </span>
   );
 }
