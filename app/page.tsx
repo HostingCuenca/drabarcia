@@ -6,7 +6,7 @@ import heroImg from "./heroimagen.png";
 import { trackMeta } from "./lib/analytics";
 import { whatsappLink } from "./lib/site";
 
-import logoDB from './psicologaclinica/assets/LOGO DB.svg';
+import logoDB from './psicologaclinica/assets/LOGO DENISSE BARCIA psicologo-01.svg';
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
