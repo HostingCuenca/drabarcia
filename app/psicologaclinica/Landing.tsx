@@ -9,7 +9,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as Reac
 import Image from 'next/image';
 import VideoVSL from './VideoVSL';
 import fotoDra from './assets/dra-denisse-barcia.jpg'; // imágenes de la landing en ./assets/
-import logoDB from './assets/LOGO DB.svg'; // logo (monograma DB)
+import logoDB from './assets/LOGO DENISSE BARCIA psicologo-01.svg'; // logo (monograma DB)
 import s from './landing.module.css';
 
 /* =================== DATOS EDITABLES =================== */
