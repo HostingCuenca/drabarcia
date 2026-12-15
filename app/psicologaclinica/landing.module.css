@@ -97,10 +97,48 @@
   text-decoration: none;
 }
 
-.brandLogo svg {
+/* Logo: monograma DB + nombre */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.logoMark {
+  display: block;
   height: 48px;
   width: auto;
-  display: block;
+}
+
+.logoDivider {
+  width: 1px;
+  height: 40px;
+  background: #d5dfd2;
+  flex-shrink: 0;
+}
+
+.logoText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.logoName {
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: #7d8e77;
+  white-space: nowrap;
+}
+
+.logoSub {
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: #b6846e;
+  white-space: nowrap;
+  margin-top: 3px;
 }
 
 .trustPill {
@@ -1373,9 +1411,8 @@
   margin-bottom: 14px;
 }
 
-.footerLogo svg {
+.footerLogo .logoMark {
   height: 44px;
-  width: auto;
 }
 
 .footer p + p {
@@ -2655,8 +2692,24 @@
     display: none;
   }
 
-  .brandLogo svg {
-    height: 42px;
+  .logo {
+    gap: 9px;
+  }
+
+  .logoMark {
+    height: 40px;
+  }
+
+  .logoDivider {
+    height: 32px;
+  }
+
+  .logoName {
+    font-size: 1.08rem;
+  }
+
+  .logoSub {
+    font-size: 0.66rem;
   }
 
   .section {
@@ -2792,8 +2845,21 @@
 }
 
 @media (max-width: 400px) {
-  .brandLogo svg {
-    height: 34px;
+  .logoMark {
+    height: 32px;
+  }
+
+  .logoDivider {
+    display: none;
+  }
+
+  .logoName {
+    font-size: 0.95rem;
+  }
+
+  .logoSub {
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
   }
 
   .headerRight {
