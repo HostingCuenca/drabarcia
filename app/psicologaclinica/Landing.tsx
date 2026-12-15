@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode, TouchEvent as ReactTouchEvent } from 'react';
 import Image from 'next/image';
 import VideoVSL from './VideoVSL';
-import fotoDra from './assets/dra-denisse-barcia.jpg'; // fotos de la landing en app/landing/assets/
+import fotoDra from './assets/dra-denisse-barcia.jpg'; // imágenes de la landing en ./assets/
+import logoDB from './assets/LOGO DB.svg'; // logo (monograma DB)
 import s from './landing.module.css';
 
 /* =================== DATOS EDITABLES =================== */
@@ -122,17 +123,17 @@ const IconArrow = ({ dir = 'right' }: { dir?: 'left' | 'right' }) => (
   </svg>
 );
 
-function Logo({ leafStroke = '#FAF8F5' }: { leafStroke?: string }) {
+// Logo: monograma DB (archivo en ./assets) + nombre en texto
+function Logo() {
   return (
-    <svg viewBox="0 0 365 76" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dra. Denisse Barcia Psicología Clínica">
-      <path d="M12 12H33C49.5 12 60 21.5 60 36.5C60 51.5 49.5 61 33 61H12V58.2H17.5V14.8H12V12ZM24.5 14.8V58.2H32.2C44.5 58.2 51.8 49.8 51.8 36.5C51.8 23.2 44.5 14.8 32.2 14.8H24.5Z" fill="#B6846E" />
-      <path d="M58.5 26.5C66.5 26.5 72.5 30.2 72.5 36.2C72.5 40.8 68.8 43.8 63.5 44.8C70.2 45.8 75 49.6 75 55.5C75 63.2 67.5 68 56.5 68C45.5 68 38.5 61.5 38.5 51.5C38.5 42.5 43.5 33.5 51.5 28.5C47.5 35.5 44.5 43.8 44.5 51.2C44.5 59.5 49.5 65.2 56.8 65.2C63.8 65.2 68.2 61.2 68.2 55.2C68.2 49.2 63.5 46.2 55.5 46.2H52.5V43.8H55.2C62.2 43.8 66.2 40.8 66.2 36.2C66.2 31.5 62.2 28.8 56.8 28.8L58.5 26.5Z" fill="#889882" />
-      <path d="M51.2 28.2C42.5 33.2 38.2 42.5 38.8 51.5C46.5 47.8 51.5 38.5 51.2 28.2Z" fill="#889882" />
-      <path d="M40.5 49.2C43.2 42.5 46.5 36.2 49.8 30.5" stroke={leafStroke} strokeWidth="1.3" strokeLinecap="round" />
-      <line x1="90" y1="15" x2="90" y2="61" stroke="#D5DFD2" strokeWidth="1.2" />
-      <text x="104" y="38" fill="#7D8E77" style={{ fontFamily: 'var(--font-lora), Georgia, serif' }} fontSize="23.5" fontWeight="500" letterSpacing="0.2">Dra. Denisse Barcia</text>
-      <text x="105" y="59" fill="#B6846E" style={{ fontFamily: 'var(--font-jakarta), sans-serif' }} fontSize="14" fontWeight="400" letterSpacing="1.4">Psicología Clínica</text>
-    </svg>
+    <span className={s.logo}>
+      <Image src={logoDB} alt="" className={s.logoMark} priority />
+      <span className={s.logoDivider} aria-hidden="true" />
+      <span className={s.logoText}>
+        <span className={s.logoName}>Dra. Denisse Barcia</span>
+        <span className={s.logoSub}>Psicología Clínica</span>
+      </span>
+    </span>
   );
 }
 
@@ -967,7 +968,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
       <footer className={s.footer}>
         <div className={s.container}>
           <div className={s.footerLogo}>
-            <Logo leafStroke="#FFFFFF" />
+            <Logo />
           </div>
           <p>Atención Psicológica 100% Online • {HORARIO}</p>
           <p className={s.footerWa}>
