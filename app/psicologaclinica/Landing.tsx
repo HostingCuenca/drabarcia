@@ -349,7 +349,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: '¿Cuántas sesiones voy a necesitar?',
-    a: 'Cada persona y cada pareja tiene su propio tiempo. Desde las primeras sesiones comenzarás a sentir mayor claridad y alivio, y juntos iremos evaluando tu avance con total honestidad y transparencia.',
+    a: 'Cada persona y cada pareja tiene su propio tiempo. Cada proceso es diferente. A lo largo de las sesiones evaluaremos tus avances y necesidades, y juntos iremos evaluando tu avance con total honestidad y transparencia.',
   },
   {
     q: '¿Tienen planes de varias sesiones?',
@@ -526,7 +526,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             <h1 className={s.heroTitle}>No tienes que seguir cargando en silencio con lo que hoy te roba la paz.</h1>
 
             <p className={`${s.heroSub} ${s.fadeUp}`} style={{ animationDelay: '0.05s' }}>
-              Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o reconstruir tu relación de pareja con el acompañamiento de más de 20 años de experiencia clínica.
+              Un espacio terapéutico seguro, confidencial y sin juicios para trabajar la ansiedad. atravesar un duelo o fortalecer tu relación de pareja con el acompañamiento de más de 20 años de experiencia clínica.
             </p>
 
             <div className={s.riseIn} style={{ animationDelay: '0.12s' }}>
@@ -534,7 +534,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </div>
 
             <p className={`${s.videoCaption} ${s.fadeUp}`} style={{ animationDelay: '0.2s' }}>
-              🔊 El video inicia sin sonido: toca <strong>“Activar sonido”</strong> para escucharlo. Son solo 2 minutos que pueden cambiar cómo te sientes.
+              🔊 El video inicia sin sonido: toca <strong>“Activar sonido”</strong> para escucharlo. En 2 minutos conoce cómo puedo acompañarte en tu proceso.
             </p>
 
             <div className={`${s.heroCtaGroup} ${s.fadeUp}`} style={{ animationDelay: '0.25s' }}>
@@ -661,7 +661,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
 
             <div className={`${s.grid3} ${s.phases} ${s.lineDraw}`}>
               {[
-                ['Contención y Claridad', 'Desde la primera sesión cuentas con un espacio confidencial donde puedes soltar la armadura con total libertad. Ordenamos lo que hoy sientes abrumador para que salgas con alivio y dirección.'],
+                ['Contención y Claridad', 'Desde la primera sesión cuentas con un espacio confidencial donde puedes soltar la armadura con total libertad. Trabajamos en comprender lo que hoy te abruma y encontrar mayor claridad.'],
                 ['Comprensión Profunda', 'Identificamos los patrones emocionales, heridas o dinámicas de pareja que hoy te frenan. Integramos distintas herramientas terapéuticas ajustadas a lo que tú realmente necesitas.'],
                 ['Autonomía Emocional', 'Mi objetivo no es que dependas de la terapia para siempre, sino ayudarte a despertar tus propios recursos internos para poner límites sanos y sostener relaciones equilibradas.'],
               ].map(([titulo, texto], i) => (
@@ -946,7 +946,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
           </div>
           <div className={`${s.container} ${R}`}>
             <h2>El acompañamiento lo pongo yo; el primer paso hacia tu paz lo das tú</h2>
-            <p>Hoy tienes dos caminos: cerrar esta página y seguir intentando sostener todo en silencio esperando que el tiempo lo resuelva solo… o regalarte un espacio seguro, profesional y humano para empezar a sanar de verdad.</p>
+            <p>Hoy tienes dos caminos: cerrar esta página y seguir intentando sostener todo en silencio esperando que el tiempo lo resuelva solo… o darte la oportunidad de iniciar un proceso de acompañamiento profesional y humano.</p>
             <div className={s.closingCtas}>
               <WaButton label="Cierre" pulse>
                 Agendar mi sesión por WhatsApp
