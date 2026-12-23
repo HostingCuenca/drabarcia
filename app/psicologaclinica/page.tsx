@@ -23,18 +23,56 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'Dra. Denisse Barcia | Psicología Clínica Online — Adultos y Parejas',
   description:
-    'Un espacio terapéutico seguro, confidencial y sin juicios para sanar la ansiedad, atravesar un duelo o reconstruir tu relación de pareja con más de 20 años de experiencia clínica. Sesiones online de 60 minutos.',
+    'Psicóloga online con más de 20 años de experiencia clínica. Terapia psicológica online individual y de pareja: un espacio seguro, confidencial y sin juicios para la ansiedad, el duelo, la autoestima y la relación de pareja. Sesiones de 60 minutos desde $80.',
+  keywords: [
+    'Psicóloga online',
+    'Psicólogo online',
+    'Terapia psicológica online',
+    'Psicología clínica',
+    'Terapia de pareja online',
+    'Terapia individual online',
+    'Psicóloga en Ecuador',
+  ],
   alternates: { canonical: '/psicologaclinica' },
   openGraph: {
-    title: 'Dra. Denisse Barcia | Psicología Clínica Online',
+    title: 'Dra. Denisse Barcia | Psicóloga online — Psicología Clínica',
     description:
-      'Terapia individual ($80) y de pareja ($100), 100% online. Sesiones de 60 minutos con más de 20 años de experiencia clínica.',
+      'Terapia psicológica online individual ($80) y de pareja ($100). Sesiones de 60 minutos con más de 20 años de experiencia clínica.',
     url: '/psicologaclinica',
     locale: 'es_EC',
     type: 'website',
   },
 };
 
+// Datos estructurados para Google (no se ven en pantalla)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Dra. Denisse Barcia — Psicología Clínica',
+  description: 'Psicóloga online. Terapia psicológica online individual y de pareja.',
+  url: 'https://www.drabarcia.com/psicologaclinica',
+  telephone: '+593995321569',
+  priceRange: '$80 - $100',
+  areaServed: ['Ecuador', 'Latinoamérica'],
+  keywords: 'Psicóloga online, Psicólogo online, Terapia psicológica online, Terapia de pareja online',
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '16:00',
+    closes: '20:00',
+  },
+  founder: {
+    '@type': 'Person',
+    name: 'Denisse Barcia',
+    jobTitle: 'Psicóloga clínica',
+  },
+};
+
 export default function LandingPage() {
-  return <Landing fontClassName={`${lora.variable} ${jakarta.variable}`} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Landing fontClassName={`${lora.variable} ${jakarta.variable}`} />
+    </>
+  );
 }
