@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   description:
     'Psicóloga online con más de 20 años de experiencia clínica. Terapia psicológica online individual y de pareja: un espacio seguro, confidencial y sin juicios para la ansiedad, el duelo, la autoestima y la relación de pareja. Sesiones de 60 minutos desde $80.',
   keywords: [
-    'Psicóloga online',
-    'Psicólogo online',
+    '"Psicóloga online"',
+    '"Psicólogo online"',
     'Terapia psicológica online',
     'Psicología clínica',
     'Terapia de pareja online',
@@ -54,7 +54,7 @@ const jsonLd = {
   telephone: '+593995321569',
   priceRange: '$80 - $100',
   areaServed: ['Ecuador', 'Latinoamérica'],
-  keywords: 'Psicóloga online, Psicólogo online, Terapia psicológica online, Terapia de pareja online',
+  keywords: '"Psicóloga online", "Psicólogo online", Terapia psicológica online, Terapia de pareja online',
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
