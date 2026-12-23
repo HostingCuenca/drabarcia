@@ -550,7 +550,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
 
             <div className={`${s.heroCtaGroup} ${s.fadeUp}`} style={{ animationDelay: '0.25s' }}>
               <h3 className={s.heroOffer}>
-                Agenda tu consulta terapéutica online desde <span className={s.heroOfferPrice}>{money(PRECIO.individual)}</span>
+                Agenda tu consulta psicológica online desde <span className={s.heroOfferPrice}>{money(PRECIO.individual)}</span>
               </h3>
               <WaButton label="Hero" pulse>
                 Agendar mi primera sesión
