@@ -1,6 +1,6 @@
 'use client';
 
-// app/landing/Landing.tsx
+// app/psicologaclinica/Landing.tsx
 // Landing sin menú ni enlaces de salida: la única acción es escribir por WhatsApp.
 // Todos los botones abren WhatsApp con el mensaje: 🌐 Hola Dra. Denisse vengo de su web y deseo más información
 
@@ -9,7 +9,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as Reac
 import Image from 'next/image';
 import VideoVSL from './VideoVSL';
 import fotoDra from './assets/dra-denisse-barcia.jpg'; // imágenes de la landing en ./assets/
-import logoDB from './assets/LOGO DB.svg'; // logo (monograma DB)
+import logoDB from './assets/LOGO DENISSE BARCIA psicologo-01.svg'; // logo (monograma DB)
 import s from './landing.module.css';
 
 /* =================== DATOS EDITABLES =================== */
@@ -521,9 +521,9 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
           <svg className={`${s.leaf} ${s.leafB}`} viewBox="0 0 40 60" aria-hidden="true"><path d="M20 2C6 18 4 40 20 58 36 40 34 18 20 2Z" /><path d="M20 8v48" /></svg>
 
           <div className={s.container}>
-            <span className={`${s.eyebrow} ${s.fadeUp}`}>Psicología Clínica Humanista e Integrativa • Atención Online</span>
+            <h1 className={`${s.eyebrow} ${s.heroKicker} ${s.fadeUp}`}>Psicología Clínica Humanista e Integrativa • Terapia psicológica online</h1>
 
-            <h1 className={s.heroTitle}>No tienes que seguir cargando en silencio con lo que hoy te roba la paz.</h1>
+            <h2 className={s.heroTitle}>No tienes que seguir cargando en silencio con lo que hoy te roba la paz.</h2>
 
             <p className={`${s.heroSub} ${s.fadeUp}`} style={{ animationDelay: '0.05s' }}>
               Un espacio terapéutico seguro, confidencial y sin juicios, donde podrás encontrar acompañamiento profesional para fortalecer tu bienestar emocional y crecimiento personal.
@@ -549,12 +549,13 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
             </p>
 
             <div className={`${s.heroCtaGroup} ${s.fadeUp}`} style={{ animationDelay: '0.25s' }}>
+              <h3 className={s.heroOffer}>
+                Agenda tu consulta terapéutica online desde <span className={s.heroOfferPrice}>{money(PRECIO.individual)}</span>
+              </h3>
               <WaButton label="Hero" pulse>
                 Agendar mi primera sesión
               </WaButton>
-              <span className={s.ctaMicrocopy}>
-                Individual {money(PRECIO.individual)} • Pareja {money(PRECIO.pareja)} • Sesiones de 60 min • {HORARIO}
-              </span>
+              <span className={s.ctaMicrocopy}>{HORARIO}</span>
             </div>
 
             <div className={`${s.trustStrip} ${s.stagger}`}>
@@ -578,115 +579,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
           </div>
         </section>
 
-        {/* ================= 2. ESPEJO EMOCIONAL ================= */}
-        <section className={`${s.section} ${s.bgWhite}`}>
-          <div className={s.container}>
-            <div className={`${s.sectionHeader} ${R}`}>
-              <h2>Por fuera cumples con todo, pero por dentro sientes que ya no puedes más</h2>
-              <p>Muchas personas postergamos pedir ayuda porque nos enseñaron a “ser fuertes” y resolver todo por nuestra cuenta. Si te identificas con alguna de estas situaciones, este espacio es para ti:</p>
-            </div>
-
-            <div className={s.grid2}>
-              <div className={`${s.painCard} ${R} ${s.fromLeft}`} data-spot="" data-tilt="">
-                <span className={s.tag}>Terapia Individual</span>
-                <h3>Cuando sientes que tu mundo interno pesa demasiado</h3>
-                <ul className={`${s.checkList} ${s.stagger}`}>
-                  <li><Check /><span>Te despiertas con un nudo en el pecho o pensamientos acelerados que no te dejan descansar.</span></li>
-                  <li><Check /><span>Atraviesas un <strong>duelo, ruptura o pérdida</strong> y sientes que tu entorno espera que “ya lo superes”.</span></li>
-                  <li><Check /><span>Cargaste durante años con las necesidades de todos, pero hoy sientes un vacío o agotamiento emocional.</span></li>
-                  <li><Check /><span>Tu autoestima se ha ido apagando y te cuesta poner límites sin sentir culpa.</span></li>
-                </ul>
-              </div>
-
-              <div className={`${s.painCard} ${R} ${s.fromRight}`} style={delay(0.1)} data-spot="" data-tilt="">
-                <span className={s.tag}>Terapia de Pareja</span>
-                <h3>Cuando la relación duele más de lo que acompaña</h3>
-                <ul className={`${s.checkList} ${s.stagger}`}>
-                  <li><Check /><span>Las conversaciones terminan siempre en discusiones, silencios incómodos o reproches.</span></li>
-                  <li><Check /><span>Están atravesando una crisis, una transición importante o una pérdida de confianza y no saben cómo volver a conectar.</span></li>
-                  <li><Check /><span>Se quieren, pero sienten que hablan idiomas distintos y se están hiriendo sin querer.</span></li>
-                  <li><Check /><span>Necesitan un espacio neutral y profesional para tomar decisiones con claridad y respeto.</span></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className={`${s.inlineCta} ${R}`}>
-              <p>Si te viste reflejado en alguna de estas líneas, no tienes que esperar a “estar peor” para pedir ayuda.</p>
-              <WaButton label="Espejo emocional" variant="sage">
-                Quiero dar el primer paso
-              </WaButton>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 3. REENCUADRE DE VALOR ================= */}
-        <section className={`${s.section} ${s.bgCream}`}>
-          <div className={s.container}>
-            <div className={`${s.sectionHeader} ${R}`}>
-              <h2>¿Por qué un proceso terapéutico real transforma tu vida (donde los consejos rápidos fallan)?</h2>
-            </div>
-
-            <div className={`${s.valueIntro} ${R}`}>
-              <p>Hoy existen plataformas masivas donde cada semana te atiende una persona distinta con respuestas de manual. Pero las heridas emocionales profundas y las crisis de pareja no se resuelven con soluciones en serie.</p>
-              <p>Ir a terapia no es “pagar una hora para desahogarte”. Es invertir en un <strong>criterio clínico sólido</strong> que te ayuda a ver los puntos ciegos que hoy te mantienen estancado, entender la raíz de lo que te duele y darte herramientas concretas para que recuperes el control de tu vida.</p>
-            </div>
-
-            <div className={`${s.comparisonBox} ${R} ${s.zoomIn}`}>
-              <table className={s.comparisonTable}>
-                <thead>
-                  <tr>
-                    <th>Enfoque superficial / Intentar solo</th>
-                    <th>Proceso Clínico con Dra. Denisse Barcia</th>
-                  </tr>
-                </thead>
-                <tbody className={s.stagger}>
-                  <tr>
-                    <td><span className={s.xMark}>✕</span> Consejos genéricos de internet que alivian solo por un par de días.</td>
-                    <td><span className={s.okMark}>✓</span> <strong>Enfoque humanista e integrativo</strong> adaptado a tu historia única.</td>
-                  </tr>
-                  <tr>
-                    <td><span className={s.xMark}>✕</span> Rotación de terapeutas o sesiones apresuradas de 30–40 minutos.</td>
-                    <td><span className={s.okMark}>✓</span> <strong>60 minutos completos</strong> de atención exclusiva y continuidad clínica.</td>
-                  </tr>
-                  <tr>
-                    <td><span className={s.xMark}>✕</span> Sentirte juzgado o etiquetado bajo un diagnóstico frío.</td>
-                    <td><span className={s.okMark}>✓</span> <strong>Contención genuina y sin juicios</strong>, respetando tu propio ritmo emocional.</td>
-                  </tr>
-                  <tr>
-                    <td><span className={s.xMark}>✕</span> Dependencia indefinida sin notar cambios reales en tu día a día.</td>
-                    <td><span className={s.okMark}>✓</span> <strong>Autonomía emocional:</strong> herramientas prácticas para toda la vida.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 4. METODOLOGÍA ================= */}
-        <section className={`${s.section} ${s.bgSage}`}>
-          <div className={s.container}>
-            <div className={`${s.sectionHeader} ${R}`}>
-              <h2>Un camino claro y personalizado hacia tu bienestar emocional</h2>
-              <p>El acompañamiento profesional lo pongo yo, pero la verdadera magia de tu transformación la construyes tú paso a paso.</p>
-            </div>
-
-            <div className={`${s.grid3} ${s.phases} ${s.lineDraw}`}>
-              {[
-                ['Contención y Claridad', 'Desde la primera sesión cuentas con un espacio confidencial donde puedes soltar la armadura con total libertad. Ordenamos lo que hoy sientes abrumador para que salgas con alivio y dirección.'],
-                ['Comprensión Profunda', 'Identificamos los patrones emocionales, heridas o dinámicas de pareja que hoy te frenan. Integramos distintas herramientas terapéuticas ajustadas a lo que tú realmente necesitas.'],
-                ['Autonomía Emocional', 'Mi objetivo no es que dependas de la terapia para siempre, sino ayudarte a despertar tus propios recursos internos para poner límites sanos y sostener relaciones equilibradas.'],
-              ].map(([titulo, texto], i) => (
-                <div key={titulo} className={`${s.phaseCard} ${R}`} style={delay(i * 0.14)} data-spot="" data-tilt="">
-                  <div className={s.phaseNum}>{i + 1}</div>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 5. PERFIL PROFESIONAL ================= */}
+        {/* ================= 2. PERFIL PROFESIONAL (justo después del inicio) ================= */}
         <section className={`${s.section} ${s.bgWhite} ${s.bioSection}`}>
           <div className={s.container}>
             <div className={s.bioGrid}>
@@ -698,7 +591,7 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                     <Image
                       src={fotoDra}
                       placeholder="blur"
-                      alt="Dra. Denisse Barcia, psicóloga clínica, en su espacio de atención online"
+                      alt="Dra. Denisse Barcia, psicóloga clínica online, en su espacio de atención"
                       fill
                       sizes="(max-width: 860px) 90vw, 460px"
                       style={{ objectFit: 'cover', objectPosition: '50% 25%' }}
@@ -744,6 +637,114 @@ export default function Landing({ fontClassName = '' }: { fontClassName?: string
                   <div className={s.credItem}><strong>100% Online</strong><span>Privacidad desde tu hogar</span></div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 3. ESPEJO EMOCIONAL ================= */}
+        <section className={`${s.section} ${s.bgWarm}`}>
+          <div className={s.container}>
+            <div className={`${s.sectionHeader} ${R}`}>
+              <h2>Por fuera cumples con todo, pero por dentro sientes que ya no puedes más</h2>
+              <p>Muchas personas postergamos pedir ayuda porque nos enseñaron a “ser fuertes” y resolver todo por nuestra cuenta. Si te identificas con alguna de estas situaciones, este espacio es para ti:</p>
+            </div>
+
+            <div className={s.grid2}>
+              <div className={`${s.painCard} ${R} ${s.fromLeft}`} data-spot="" data-tilt="">
+                <span className={s.tag}>Terapia Individual</span>
+                <h3>Cuando sientes que tu mundo interno pesa demasiado</h3>
+                <ul className={`${s.checkList} ${s.stagger}`}>
+                  <li><Check /><span>Te despiertas con un nudo en el pecho o pensamientos acelerados que no te dejan descansar.</span></li>
+                  <li><Check /><span>Atraviesas un <strong>duelo, ruptura o pérdida</strong> y sientes que tu entorno espera que “ya lo superes”.</span></li>
+                  <li><Check /><span>Cargaste durante años con las necesidades de todos, pero hoy sientes un vacío o agotamiento emocional.</span></li>
+                  <li><Check /><span>Tu autoestima se ha ido apagando y te cuesta poner límites sin sentir culpa.</span></li>
+                </ul>
+              </div>
+
+              <div className={`${s.painCard} ${R} ${s.fromRight}`} style={delay(0.1)} data-spot="" data-tilt="">
+                <span className={s.tag}>Terapia de Pareja</span>
+                <h3>Cuando la relación duele más de lo que acompaña</h3>
+                <ul className={`${s.checkList} ${s.stagger}`}>
+                  <li><Check /><span>Las conversaciones terminan siempre en discusiones, silencios incómodos o reproches.</span></li>
+                  <li><Check /><span>Están atravesando una crisis, una transición importante o una pérdida de confianza y no saben cómo volver a conectar.</span></li>
+                  <li><Check /><span>Se quieren, pero sienten que hablan idiomas distintos y se están hiriendo sin querer.</span></li>
+                  <li><Check /><span>Necesitan un espacio neutral y profesional para tomar decisiones con claridad y respeto.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className={`${s.inlineCta} ${R}`}>
+              <p>Si te viste reflejado en alguna de estas líneas, no tienes que esperar a “estar peor” para pedir ayuda.</p>
+              <WaButton label="Espejo emocional" variant="sage">
+                Quiero dar el primer paso
+              </WaButton>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 4. REENCUADRE DE VALOR ================= */}
+        <section className={`${s.section} ${s.bgCream}`}>
+          <div className={s.container}>
+            <div className={`${s.sectionHeader} ${R}`}>
+              <h2>¿Por qué un proceso terapéutico real transforma tu vida (donde los consejos rápidos fallan)?</h2>
+            </div>
+
+            <div className={`${s.valueIntro} ${R}`}>
+              <p>Hoy existen plataformas masivas donde cada semana te atiende una persona distinta con respuestas de manual. Pero las heridas emocionales profundas y las crisis de pareja no se resuelven con soluciones en serie.</p>
+              <p>Ir a terapia no es “pagar una hora para desahogarte”. Es invertir en un <strong>criterio clínico sólido</strong> que te ayuda a ver los puntos ciegos que hoy te mantienen estancado, entender la raíz de lo que te duele y darte herramientas concretas para que recuperes el control de tu vida.</p>
+            </div>
+
+            <div className={`${s.comparisonBox} ${R} ${s.zoomIn}`}>
+              <table className={s.comparisonTable}>
+                <thead>
+                  <tr>
+                    <th>Enfoque superficial / Intentar solo</th>
+                    <th>Proceso Clínico con Dra. Denisse Barcia</th>
+                  </tr>
+                </thead>
+                <tbody className={s.stagger}>
+                  <tr>
+                    <td><span className={s.xMark}>✕</span> Consejos genéricos de internet que alivian solo por un par de días.</td>
+                    <td><span className={s.okMark}>✓</span> <strong>Enfoque humanista e integrativo</strong> adaptado a tu historia única.</td>
+                  </tr>
+                  <tr>
+                    <td><span className={s.xMark}>✕</span> Rotación de terapeutas o sesiones apresuradas de 30–40 minutos.</td>
+                    <td><span className={s.okMark}>✓</span> <strong>60 minutos completos</strong> de atención exclusiva y continuidad clínica.</td>
+                  </tr>
+                  <tr>
+                    <td><span className={s.xMark}>✕</span> Sentirte juzgado o etiquetado bajo un diagnóstico frío.</td>
+                    <td><span className={s.okMark}>✓</span> <strong>Contención genuina y sin juicios</strong>, respetando tu propio ritmo emocional.</td>
+                  </tr>
+                  <tr>
+                    <td><span className={s.xMark}>✕</span> Dependencia indefinida sin notar cambios reales en tu día a día.</td>
+                    <td><span className={s.okMark}>✓</span> <strong>Autonomía emocional:</strong> herramientas prácticas para toda la vida.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 5. METODOLOGÍA ================= */}
+        <section className={`${s.section} ${s.bgSage}`}>
+          <div className={s.container}>
+            <div className={`${s.sectionHeader} ${R}`}>
+              <h2>Un camino claro y personalizado hacia tu bienestar emocional</h2>
+              <p>El acompañamiento profesional lo pongo yo, pero la verdadera magia de tu transformación la construyes tú paso a paso.</p>
+            </div>
+
+            <div className={`${s.grid3} ${s.phases} ${s.lineDraw}`}>
+              {[
+                ['Contención y Claridad', 'Desde la primera sesión cuentas con un espacio confidencial donde puedes soltar la armadura con total libertad. Ordenamos lo que hoy sientes abrumador para que salgas con alivio y dirección.'],
+                ['Comprensión Profunda', 'Identificamos los patrones emocionales, heridas o dinámicas de pareja que hoy te frenan. Integramos distintas herramientas terapéuticas ajustadas a lo que tú realmente necesitas.'],
+                ['Autonomía Emocional', 'Mi objetivo no es que dependas de la terapia para siempre, sino ayudarte a despertar tus propios recursos internos para poner límites sanos y sostener relaciones equilibradas.'],
+              ].map(([titulo, texto], i) => (
+                <div key={titulo} className={`${s.phaseCard} ${R}`} style={delay(i * 0.14)} data-spot="" data-tilt="">
+                  <div className={s.phaseNum}>{i + 1}</div>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
